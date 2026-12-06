@@ -97,6 +97,10 @@ VARIANTS = {
               "label": r"$\eta/s = 0.12$ + SMASH"},
     "freestream": {"eta_s": 0.12, "bulk": False, "fs_tau": 1.0,
                    "label": r"$\eta/s = 0.12$, free streaming 1 fm/$c$"},
+    # free streaming builds radial flow; bulk viscosity (initial Pi = e/3 - P_EOS from the
+    # conformal streamed gas, MUSIC Initial_profile 9) is what takes it back down
+    "freestream_bulk": {"eta_s": 0.12, "bulk": True, "fs_tau": 1.0,
+                        "label": r"free streaming + $\zeta/s(T)$"},
 }
 Y_SAMPLE = 1.5           # hadrons sampled in |y| < 1.5 (boost invariant)
 Y_SAMPLE_SMASH = 2.5     # wider with the afterburner: rescattering near |y| ~ 0.8 needs neighbours
@@ -269,7 +273,8 @@ def music_input(var, s_factor):
     visc = 1 if (v["eta_s"] > 0 or v["bulk"]) else 0
     fs = v.get("fs_tau")
     p = {
-        "echo_level": 1, "mode": 2, "Initial_profile": 93 if fs else 8, "initialize_with_entropy": 0 if fs else 1,
+        "echo_level": 1, "mode": 2, "Initial_profile": (9 if v["bulk"] else 93) if fs else 8,
+        "initialize_with_entropy": 0 if fs else 1,
         "Initial_Distribution_input_filename": "initial.dat", "s_factor": f"{s_factor:.6g}",
         "Eta_plateau_size": 20.0, "Eta_fall_off": 0.7, "boost_invariant": 1,
         "Initial_time_tau_0": fs or TAU0, "Total_evolution_time_tau": 40.0, "Delta_Tau": 0.02,
@@ -741,7 +746,8 @@ def cmd_analyze(a):
     ang = json.loads((ROOT / "results/tables/m07/m07_PbPb.json").read_text())
     ang = {c["class"]: c for c in ang["classes"]}
     cls_mid = {c["class"]: 0.5 * sum(map(float, c["class"].rstrip("%").split("-"))) for c in cen["classes"]}
-    colors = {"nominal": "C0", "ideal": "C3", "etas020": "C2", "bulk": "C1", "freestream": "C4"}
+    colors = {"nominal": "C0", "ideal": "C3", "etas020": "C2", "bulk": "C1", "freestream": "C4", "smash": "C5",
+              "freestream_bulk": "C6"}
 
     # --- initial conditions
     fig, axs = plt.subplots(1, 3, figsize=(12, 3.9))

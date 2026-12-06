@@ -35,13 +35,13 @@ from hicpy.hepdata import MissingData, provenance, table  # noqa: E402
 from hicpy.style import apply_style, save_figure  # noqa: E402
 
 TAB, FIG = ROOT / "results/tables/data", ROOT / "results/figures/data"
-M10_ALL = ("nominal", "ideal", "etas020", "bulk", "freestream", "smash")
+M10_ALL = ("nominal", "ideal", "etas020", "bulk", "freestream", "freestream_bulk", "smash")
 M10_VARIANTS = tuple(v for v in M10_ALL if (ROOT / f"results/tables/m10/m10_{v}.json").exists())
 M10_LABEL = {"nominal": r"MUSIC $\eta/s$ = 0.12", "ideal": r"MUSIC $\eta/s$ = 0", "etas020": r"MUSIC $\eta/s$ = 0.20",
              "bulk": r"MUSIC 0.12 + $\zeta/s(T)$", "freestream": r"MUSIC 0.12, free streaming",
-             "smash": r"MUSIC 0.12 + SMASH"}
+             "smash": r"MUSIC 0.12 + SMASH", "freestream_bulk": r"MUSIC free streaming + $\zeta/s(T)$"}
 M10_COLOR = {"ideal": "#0072B2", "nominal": "#D55E00", "etas020": "#009E73", "bulk": "#E69F00",
-             "freestream": "#CC79A7", "smash": "#56B4E9"}
+             "freestream": "#CC79A7", "smash": "#56B4E9", "freestream_bulk": "#000000"}
 # energy-loss model results in the m09_model.json format: (label, file, figure stem)
 LOSS_SOURCES = [("M9, static Glauber medium", "results/tables/m09/m09_model.json", ""),
                 ("M10 events, MUSIC medium", "results/tables/m10/m10_quench_hydro.json", "_hydro_medium"),
@@ -270,7 +270,7 @@ def part_D(out, plt):
     names = {"pi": r"$\pi^\pm$", "K": r"K$^\pm$", "p": r"p, $\bar{p}$"}
     for ax, (sp, tf) in zip(axs, (("pi", "table_1.yaml"), ("K", "table_3.yaml"), ("p", "table_5.yaml"))):
         t = table("ins1759506", tf)
-        mv_list = [x for x in ("nominal", "bulk", "smash", "freestream") if x in M10_VARIANTS]
+        mv_list = [x for x in ("nominal", "bulk", "smash", "freestream", "freestream_bulk") if x in M10_VARIANTS]
         res["meanpt_0.4_3"][sp] = {"data": {}, **{v: {} for v in mv_list}}
         dvals = []
         for c in classes:

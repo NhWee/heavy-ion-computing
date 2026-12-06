@@ -324,14 +324,14 @@ if want m10; then
     if [[ "${M10_RESUME:-0}" != 1 ]]; then rm -f results/tables/m10/m10_events_*.jsonl results/tables/m10/m10_calibration.json; fi
     logged results/logs/m10_scan.log $PY analysis/m10_hydro.py scan --n 4000 --jobs "$NJ"; head -n 1 results/logs/m10_scan.log
     # SMASH (hadronic afterburner) only if it builds (needs Eigen3 and conda pythia8 8.312)
-    VARS="${M10_VARIANTS:-nominal ideal etas020 bulk freestream smash}"
+    VARS="${M10_VARIANTS:-nominal ideal etas020 bulk freestream freestream_bulk smash}"
     if [[ " $VARS " == *" smash "* ]] && ! logged results/logs/m10_build_smash.log bash scripts/m10_build_smash.sh; then
         echo "    SMASH not built -- skipping the smash variant (see results/logs/m10_build_smash.log)"; VARS=${VARS//smash/}
     fi
     for v in $VARS; do
         n=20; [[ $v == nominal ]] && n=30
         ns=100; [[ $v == smash ]] && ns=20                       # SMASH costs ~4 s per oversample
-        start=""; [[ $v == freestream ]] && start="--start 31"; [[ $v == smash ]] && start="--start 156"
+        start=""; [[ $v == freestream* ]] && start="--start 30"; [[ $v == smash ]] && start="--start 156"
         logged results/logs/m10_calib_$v.log $PY analysis/m10_hydro.py calibrate --variant $v --n 16 --jobs "$NJ" \
             --samples $(( ns < 40 ? ns : 40 )) $start
         tail -n 1 results/logs/m10_calib_$v.log
