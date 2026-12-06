@@ -141,8 +141,22 @@ dN_ch/dη (HEPData ins1410589 Table 1을 받아 `data/raw/`에), Angantyr + rope
 R_AA 표와 고 pT v₂ 비교, 이중 제트 비대칭 A_J.
 
 ### Step 11 — Module 10 점성 유체역학 (MUSIC + iSS) ✅ 모형 (2026-11-22)
-`docs/modules/module10_hydro.md`. WSL2 정식 (nominal 구간당 30, 변형 20 사건; cmake 4 빌드 문제는 #30). 남은 것:
-- ALICE Pb–Pb 5.02 TeV 측정과의 직접 비교 (HEPData, 클라우드에서 접속 불가): 하전입자 v_n (arXiv:1602.01119),
-  π/K/p 스펙트럼·⟨pT⟩ (arXiv:1910.07678), 중심도별 dN_ch/dη (arXiv:1512.06104, HEPData ins1410589).
-- 강입자 재산란 (SMASH 또는 UrQMD), pre-equilibrium 흐름 (free streaming), JETSCAPE.
+`docs/modules/module10_hydro.md`. WSL2 정식 (nominal 구간당 30, 변형 20 사건; cmake 4 빌드 문제는 #30).
+
+### Step 12 — 측정 비교, 유체 매질 손실, free streaming, SMASH, 기묘도 기구, 재현성 ✅ 클라우드 1차 (2026-12-06)
+- Pb–Pb 측정 비교: `docs/modules/pbpb_data_comparison.md` (HEPData 7개 기록, ALICE·CMS·ATLAS).
+- 유체 매질 속 손실 §4, free streaming §5, SMASH §6: `docs/modules/module10_hydro.md`.
+- 기묘도 기구 (QCD CR, close-packing): `docs/modules/module02_pythia.md` §16. EPPS21 경로: `src/hicpy/pdfs.py` `EPPS21Ratio`.
+- 재현성: `docs/reproducibility.md`, troubleshooting #31–32, CI `pdf-arm`·`hydro-smoke`.
+
+**WSL2에서 할 일** (클라우드 1차는 통계가 작다):
+```bash
+micromamba install -n hic -c conda-forge eigen            # SMASH가 필요 (한 번)
+bash scripts/run_all_pythia.sh data                       # 측정 표 받기 + 비교 (분 단위)
+M10_VARIANTS="freestream freestream_bulk smash" M10_RESUME=1 bash scripts/run_all_pythia.sh m10   # ~3 h
+bash scripts/run_all_pythia.sh m10q                       # 유체 매질 손실, 구간당 20사건 (~2 h)
+bash scripts/run_all_pythia.sh strange                    # 기묘도 기구, 설정당 100만 (~1 h)
+bash scripts/run_all_pythia.sh m05                        # EPPS21 세트를 받고 EPS09와 비교
+```
+그다음: bulk + free streaming + SMASH를 함께; 초기 조건(w, k, p)으로 v₂·v₃를 동시에; JETSCAPE/JEWEL.
 

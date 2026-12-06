@@ -456,3 +456,20 @@ WSL2에서 `git pull` 후 20,000 이벤트 → `python analysis/m02_compare_data
 - 새로 보인 것: v₂/ε₂가 0–5 % → 50–60 %에서 이상 유체 −21 %, η/s 0.20·bulk −33 % (작은 계의 점성 감쇠);
   bulk는 주변 다중도를 5.6 % 올리고 ⟨pT⟩의 중심도 의존을 만든다 (p −17 % vs bulk 없이 −7 %).
 
+
+## 2026-12-06 — 측정 비교, 유체 매질 손실, free streaming, SMASH, 재현성
+- HEPData가 클라우드에서 열림 (Cloudflare: 기본 curl만 통과, #31). 7개 기록을 arXiv 대조·INSPIRE 학술지·sha256과 함께 받음;
+  ins1784041은 11월 손 다운로드와 sha256 동일. `analysis/pbpb_data_comparison.py`가 커밋된 모형 결과만으로 비교.
+- Angantyr dN_ch/dη 0.94 → 0.74 (주변). MUSIC(0–5 % 보정) ±7 %. v₂는 η/s 0.147, v₃는 0.177 — 하나로 못 맞춤 (초기 조건).
+  K/π, p/π 16 % 높음; ⟨pT⟩는 전단만(높음)과 bulk(낮음) 사이.
+- R_AA: 정적 L², E⁰ 50/64가 최선. 고 pT v₂는 L². ATLAS x_J: PYTHIA pp부터 더 불균형 → Pb–Pb/pp 변화량으로 비교하면
+  E^1/3 + 요동 (113/150). 강입자와 제트가 다른 모형을 고름.
+- MUSIC 매질 속 손실 (`m10_quench.py`, T³ τ^ζ 적분, 같은 광선의 정적 Glauber와 비교): 팽창이 고 pT v₂를 약 절반으로
+  (30–40 % L²: 0.095 → 0.050; CMS ≈ 0.07). R_AA는 유체 L, E^1/3이 54/48.
+- free streaming (1 fm/c, Landau 정합, Initial_profile 93): v₂ ×1.14, v₃ ×1.20, ⟨pT⟩ ×1.12 — ⟨pT⟩가 더 멀어짐, 에너지로 읽으면
+  주변 다중도 +46 % → freestream_bulk 변형 추가.
+- SMASH-3.2 (Pythia 8.312 필수; conda-forge 패키지를 잠금 파일 주소로): p/π 0.051 → 0.044 (ALICE 0–5 % = 0.044), 양성자 ⟨pT⟩ ×1.13,
+  v_n 그대로. PDG 전하 규칙을 SMASH 표 335개 번호와 대조.
+- 재현성: pythia8mc 8.312–8.317에는 LHAGrid1 생성자가 없음 (#32) → 생성자 호출로 검사, PDF는 8.318 venv; CI에 pdf-arm과
+  hydro-smoke (MUSIC/iSS 빌드 + 사건 하나 35 s); 환경 지문; 분석이 사건을 만든 기기의 코드 출처를 덮어쓰던 것을 고침 (run 시 기록).
+- EPPS21: LHAPDF 경로(107 구성원: 핵 48 + CT18A 기준 58, Hessian 쌍, 구적 합) — 세트는 클라우드에서 못 받아 WSL2에서.
