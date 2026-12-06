@@ -1,0 +1,148 @@
+{
+ "verified": true,
+ "_status": "fetched by scripts/fetch_hepdata_records.py; the HEPData record's arXiv number was checked against the registry; title and journal are copied from INSPIRE",
+ "experiment": "ALICE",
+ "title": "Multiplicity dependence of $\\pi $, K, and p production in pp collisions at $\\sqrt{s} = 13$ TeV",
+ "arxiv": "2003.02394",
+ "inspire_id": "1784041",
+ "journal": "Eur. Phys. J. C 80 (2020) 693",
+ "doi_paper": "10.1140/epjc/s10052-020-8125-1",
+ "hepdata": {
+  "record": "ins1784041",
+  "version": 1,
+  "record_url": "https://www.hepdata.net/record/ins1784041",
+  "archive_url": "https://www.hepdata.net/download/submission/ins1784041/1/yaml"
+ },
+ "use": "pp 13 TeV: pi/K/p spectra per V0M class, particle ratios and <pT> vs multiplicity",
+ "used_by": [
+  "m02"
+ ],
+ "downloaded_utc": "2026-12-06T18:16:06Z",
+ "archive_sha256": "4ef9f58a11a99a27a6b4ce870a8e8934e6bb5c0d3e3834601b64dcf155abf83d",
+ "payload_dir": "data/raw/hepdata/ins1784041",
+ "tables_sha256": {
+  "Table_1.yaml": "b34a720be832c72ee6f7b32d10797a33f6fc5ca8e6c1c77723e8e68417248051",
+  "Table_10.yaml": "ce5204228eeeca7e176ce00478b41929d75c385407c7d8a8b111ab0f354185bc",
+  "Table_11.yaml": "c750d0ab92b17bca0b8297e921ee3181152462bcc489bc2de54699702ec548ee",
+  "Table_12.yaml": "cd2b4b7e0e03a44576ec92a605a703d6cab54b8290fde71d381686a568c6a71f",
+  "Table_13.yaml": "861a94f20c8e971058f7f2270cffedf4b7948d10cfbcf0ed15c3c1f8619a0c31",
+  "Table_14.yaml": "ef58d7d0a1f7967ed6e499d523829ad23e2b5cc6c9a808f99ffd0544a1834fd9",
+  "Table_15.yaml": "f918ccfd5b36168b39ace9c0f1a52ae49d24e6a69a584f0d160fc3a8b110e8b9",
+  "Table_16.yaml": "0bfee388db6a498235d6ec132306b98de63f203f2b3a05878a97c3c0f111cfaa",
+  "Table_17.yaml": "4071a7afd729d8bba33eb9d6862c514f3ad841a7b8f19bece0e5ed0cb23cca99",
+  "Table_18.yaml": "82934934217d532002395a02626b2515dca2d41f4d9e2998c595d93188d6edf4",
+  "Table_19.yaml": "b37963fd769eae920fc21899ace16d30fd63c75469bff33d85101f6539c2255a",
+  "Table_2.yaml": "c40da36bc1331eae58ff9b3956eec80e726fc2bce34013f84ae8e5929021f239",
+  "Table_20.yaml": "4e1ff93aba87c1dd1a48746ecae645142b9b7bac87af20cac14d46ccec765480",
+  "Table_21.yaml": "b898afaa901356b6b66af11de16edb65bf03c8e6a15b30b66979fe9eac6cf26c",
+  "Table_22.yaml": "b4155c84e866d5875dea2ccc9c96dafe02d9b944f5bd6df2a47d0c262833b7d5",
+  "Table_23.yaml": "3e418c4baa4dc54df5e23bbd0bf18a1417ac98f4de2f31b5551edc88f2b7b09f",
+  "Table_24.yaml": "ebd8912f42b42b72f3169dfb4b0ab8c83784da4b96e6860b48f805b83ae681e6",
+  "Table_3.yaml": "e00b30e99be758cfa07b7b49d9a7125822ec6926b7cbf883b064157add23cc69",
+  "Table_4.yaml": "55ccf00076f3d7e52d5e2e7c63e8d3e0f86738fc5b203040f13896dc6fce7e4a",
+  "Table_5.yaml": "f5953a46cfa8a66a3c2f45f57e6d083569de778d3aae9758964a4adb6f0c2fdb",
+  "Table_6.yaml": "187af9ca70fd23de03cec4fd6b4933998e32567e0def98ea8e053fa6685e6a65",
+  "Table_7.yaml": "f562f403e819f92a5bd9f4dd6a0fbfbf8342bc21456ea0d198bd49e6767c0db5",
+  "Table_8.yaml": "505dff25eb1b8426351ba0790d316f6e74f22290c8887eab37963073bb57a4ee",
+  "Table_9.yaml": "b258d96649dcc152f719651dd122787cd1f5cecd284fe5d3c3a69b363c95ceff",
+  "submission.yaml": "22d5661abe76b22022a4841347e8a561cee6958fdd7130c2987b820e51f89218"
+ },
+ "tables": {
+  "Table_1.yaml": {
+   "name": "Table 1",
+   "description": "$\\pi^{+} + \\pi^{-}$ transverse momentum spectra in V0M multilpicity classes"
+  },
+  "Table_10.yaml": {
+   "name": "Table 10",
+   "description": "$K^{+} + K^{-}$ transverse momentum spectra ratios, V0M multiplicity classes to INEL>0"
+  },
+  "Table_11.yaml": {
+   "name": "Table 11",
+   "description": "$p + \\bar{p}$ transverse momentum spectra ratios, V0M multiplicity classes to INEL>0"
+  },
+  "Table_12.yaml": {
+   "name": "Table 12",
+   "description": "$p + \\bar{p}$ transverse momentum spectra ratios, V0M multiplicity classes to INEL>0"
+  },
+  "Table_13.yaml": {
+   "name": "Table 13",
+   "description": "Transverse momentum dependence of ($K^{+} + K^{-}$)/($\\pi^{+} + \\pi^{-}$) and ($p + \\bar{p}$)/($\\pi^{+} + \\pi^{-}$) ratios in low-$p_T$ interval in pp collisions as a function of $\\langle dN_{ch}/d\\eta\\rangle_{|\\eta|<0.5}$"
+  },
+  "Table_14.yaml": {
+   "name": "Table 14",
+   "description": "Transverse momentum dependence of ($K^{+} + K^{-}$)/($\\pi^{+} + \\pi^{-}$) and ($p + \\bar{p}$)/($\\pi^{+} + \\pi^{-}$) ratios in mid-$p_T$ interval in pp collisions as a function of $\\langle dN_{ch}/d\\eta\\rangle_{|\\eta|<0.5}$"
+  },
+  "Table_15.yaml": {
+   "name": "Table 15",
+   "description": "Transverse momentum dependence of ($K^{+} + K^{-}$)/($\\pi^{+} + \\pi^{-}$) and ($p + \\bar{p}$)/($\\pi^{+} + \\pi^{-}$) ratios in high-$p_T$ interval in pp collisions as a function of $\\langle dN_{ch}/d\\eta\\rangle_{|\\eta|<0.5}$"
+  },
+  "Table_16.yaml": {
+   "name": "Table 16",
+   "description": "Blast-wave fit parameters"
+  },
+  "Table_17.yaml": {
+   "name": "Table 17",
+   "description": "$p_{T}$-integrated ($K^{+} + K^{-}$)/($\\pi^{+} + \\pi^{-}$) and ($p + \\bar{p}$)/($\\pi^{+} + \\pi^{-}$) ratios in pp collisions as a function of $\\langle dN_{ch}/d\\eta\\rangle_{|\\eta|<0.5}$"
+  },
+  "Table_18.yaml": {
+   "name": "Table 18",
+   "description": "$p_{T}$-integrated (multi)strange hadron to pion ratios in pp collisions as a function of $\\langle dN_{ch}/d\\eta\\rangle_{|\\eta|<0.5}$"
+  },
+  "Table_19.yaml": {
+   "name": "Table 19",
+   "description": "$p_{T}$-integrated ($\\Omega^{-} + \\bar{\\Omega}^{+}$)/($\\pi^{+} + \\pi^{-}$) ratios in pp collisions as a function of $\\langle dN_{ch}/d\\eta\\rangle_{|\\eta|<0.5}$"
+  },
+  "Table_2.yaml": {
+   "name": "Table 2",
+   "description": "$\\pi^{+} + \\pi^{-}$ transverse momentum spectra in V0M multilpicity classes"
+  },
+  "Table_20.yaml": {
+   "name": "Table 20",
+   "description": "Average transverse momentum of $\\pi^{+} + \\pi^{-}$, $K^{+} + K^{-}$, and $p + \\bar{p}$ as a function of $\\langle dN_{ch}/d\\eta\\rangle_{|\\eta|<0.5}$"
+  },
+  "Table_21.yaml": {
+   "name": "Table 21",
+   "description": "Transverse momentum spectra ratios ($K^{+} + K^{-}$)/($\\pi^{+} + \\pi^{-}$) in V0M multiplicity classes"
+  },
+  "Table_22.yaml": {
+   "name": "Table 22",
+   "description": "Transverse momentum spectra ratios ($K^{+} + K^{-}$)/($\\pi^{+} + \\pi^{-}$) in V0M multiplicity classes"
+  },
+  "Table_23.yaml": {
+   "name": "Table 23",
+   "description": "Transverse momentum spectra ratios ($p + \\bar{p}$)/($\\pi^{+} + \\pi^{-}$) in V0M multiplicity classes"
+  },
+  "Table_24.yaml": {
+   "name": "Table 24",
+   "description": "Transverse momentum spectra ratios ($p + \\bar{p}$)/($\\pi^{+} + \\pi^{-}$) in V0M multiplicity classes"
+  },
+  "Table_3.yaml": {
+   "name": "Table 3",
+   "description": "$K^{+} + K^{-}$ transverse momentum spectra in V0M multilpicity classes"
+  },
+  "Table_4.yaml": {
+   "name": "Table 4",
+   "description": "$K^{+} + K^{-}$ transverse momentum spectra in V0M multilpicity classes"
+  },
+  "Table_5.yaml": {
+   "name": "Table 5",
+   "description": "$p + \\bar{p}$ transverse momentum spectra in V0M multilpicity classes"
+  },
+  "Table_6.yaml": {
+   "name": "Table 6",
+   "description": "$p + \\bar{p}$ transverse momentum spectra in V0M multilpicity classes"
+  },
+  "Table_7.yaml": {
+   "name": "Table 7",
+   "description": "$\\pi^{+} + \\pi^{-}$ transverse momentum spectra ratios, V0M multiplicity classes to INEL>0"
+  },
+  "Table_8.yaml": {
+   "name": "Table 8",
+   "description": "$\\pi^{+} + \\pi^{-}$ transverse momentum spectra ratios, V0M multiplicity classes to INEL>0"
+  },
+  "Table_9.yaml": {
+   "name": "Table 9",
+   "description": "$K^{+} + K^{-}$ transverse momentum spectra ratios, V0M multiplicity classes to INEL>0"
+  }
+ }
+}

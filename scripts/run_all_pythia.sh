@@ -318,7 +318,7 @@ if want m10; then
     logged results/logs/m10_scan.log $PY analysis/m10_hydro.py scan --n 4000 --jobs "$NJ"; head -n 1 results/logs/m10_scan.log
     for v in nominal ideal etas020 bulk; do
         n=20; [[ $v == nominal ]] && n=30
-        logged results/logs/m10_calib_$v.log $PY analysis/m10_hydro.py calibrate --variant $v --n 8 --jobs "$NJ" --samples 40
+        logged results/logs/m10_calib_$v.log $PY analysis/m10_hydro.py calibrate --variant $v --n 16 --jobs "$NJ" --samples 40
         tail -n 1 results/logs/m10_calib_$v.log
         logged results/logs/m10_run_$v.log $PY analysis/m10_hydro.py run --variant $v --per-class $n --jobs "$NJ" --samples 100
         tail -n 1 results/logs/m10_run_$v.log

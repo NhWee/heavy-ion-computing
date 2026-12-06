@@ -43,6 +43,8 @@ INSPIRE = "https://inspirehep.net/api/literature"
 
 # record -> what we use it for.  arXiv numbers are the identity check.
 REGISTRY = {
+    "ins1784041": {"arxiv": "2003.02394", "experiment": "ALICE", "used_by": ["m02"],
+                   "use": "pp 13 TeV: pi/K/p spectra per V0M class, particle ratios and <pT> vs multiplicity"},
     "ins1410589": {"arxiv": "1512.06104", "experiment": "ALICE", "used_by": ["m07", "m10"],
                    "use": "dN_ch/deta (|eta|<0.5) and <N_part> vs centrality, Pb-Pb 5.02 TeV (Tables 1-3)"},
     "ins1419244": {"arxiv": "1602.01119", "experiment": "ALICE", "used_by": ["m10"],

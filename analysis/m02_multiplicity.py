@@ -64,6 +64,8 @@ sys.path.insert(0, str(REPO / "scripts"))
 
 GEN, TAB, FIG = REPO / "data" / "generated", REPO / "results" / "tables" / "m02", REPO / "results" / "figures" / "m02"
 RAW = REPO / "data" / "raw" / "ins1784041"
+if not (RAW / "Table_17.yaml").exists() and (REPO / "data/raw/hepdata/ins1784041/Table_17.yaml").exists():
+    RAW = REPO / "data/raw/hepdata/ins1784041"         # fetched by scripts/fetch_hepdata_records.py
 CLASS_EDGES = [0, 0.92, 4.6, 9.2, 13.8, 18.4, 27.6, 36.8, 46, 64.5, 100]
 CLASSES = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
 SPECIES = {"pi": (211,), "K": (321,), "p": (2212,), "K0S": (310,), "Lambda": (3122,), "Xi": (3312,), "Omega": (3334,)}

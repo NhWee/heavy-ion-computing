@@ -647,3 +647,33 @@ parton이 자기 방향으로 손실. 결과: 10–30 GeV n_eff 209 → 1465 (60
 3.x는 이 변수를 무시). 외부 코드는 고치지 않는다 — 고정 커밋 그대로. 클라우드에서 PyPI cmake 4.4.5로 실패를 재현하고 고친 뒤 빌드됨을 확인.
 
 **교훈**: 외부 C++ 코드를 고정 커밋으로 받아도 **빌드 도구의 버전**은 고정되지 않는다. 클라우드와 WSL의 cmake 주 버전이 달랐다.
+
+## #31 HEPData 받기: 브라우저 흉내 User-Agent와 Python urllib이 403
+
+**증상** (클라우드, 2026-12): `https://www.hepdata.net/search/?...&format=json`이 HTTP 403과 "Just a moment..." HTML(Cloudflare
+JavaScript 검사)을 돌려준다. `scripts/m02_fetch_hepdata.py`처럼 브라우저 User-Agent를 보내면 막히고, Python `urllib`은 어떤
+User-Agent로도 막힌다. 아무 헤더도 바꾸지 않은 `curl`은 JSON과 YAML 묶음을 받는다.
+
+**원인**: Cloudflare가 요청의 모양(TLS 지문, 헤더 조합)으로 자동 접근을 가른다. 11월에는 반대로 bare urllib이 막히고
+브라우저 헤더가 통과했다 — 규칙이 바뀐다.
+
+**고침**: `scripts/fetch_hepdata_records.py`는 curl의 기본 클라이언트로 받는다 (실패하면 그 메시지를 그대로 보여 준다).
+받은 표가 맞는지는 클라이언트가 아니라 **내용**으로 확인한다: HEPData 기록의 arXiv 번호를 등록부와 대조하고, 표마다 sha256을
+기록한다. ins1784041은 11월에 손으로 받은 파일과 sha256이 같았다.
+
+**교훈**: 내려받기 방법은 바뀐다; 바뀌지 않아야 하는 것은 파일의 지문이다. 지문을 기록해 두었기 때문에 다른 방법으로 받은
+파일이 같은 것임을 증명할 수 있었다.
+
+## #32 Module 5: pythia8mc 8.312–8.317의 `LHAGrid1`에 Python 생성자가 없음
+
+**증상** (새 클라우드 컨테이너, `pip install pythia8mc==8.312.1`): `tests/test_m05_pdfs.py`가
+`TypeError: pythia8mc.LHAGrid1: No constructor defined!`로 실패. `hasattr(mod, "LHAGrid1")`은 True라서 기존 검사를 통과했다.
+
+**원인**: PyPI 휠의 Python 바인딩이 버전마다 다르다. 8.313.0, 8.315.0, 8.317.2도 같은 오류이고, **8.318.3만** 생성자가 있다
+(클라우드에서 하나씩 설치해 확인). 11월 Module 5는 8.318로 만들어졌다. 반면 사건 생성은 WSL conda와 같은 8.312로 맞춰야 한다.
+
+**고침**: `hicpy.pdfs.pythia_module()`이 클래스의 존재가 아니라 **생성자 호출**을 시험한다 (없는 격자 이름으로 불러서 생성자 오류만
+가려냄). 쓸 수 없으면 이유를 담은 ImportError → 테스트는 건너뛰고, 실행 스크립트는 `.venv-pdf`에 `pythia8mc==8.318.3`을 설치하라고
+안내한다. CI는 사건 생성용(8.312.1)과 PDF용(8.318.3) 작업을 나눴다.
+
+**교훈**: "속성이 있다"는 "쓸 수 있다"가 아니다. 버전에 따라 달라지는 기능은 실제로 불러 보는 것으로 검사한다.

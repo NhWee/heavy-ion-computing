@@ -65,6 +65,7 @@ from hicpy.glauber import PB208, collide, sample_nucleus  # noqa: E402
 EXT = Path(os.environ.get("HIC_EXTERNAL", ROOT / "external"))
 MUSIC_DIR, ISS_DIR = EXT / "MUSIC", EXT / "iSS"
 MUSIC_EXE, ISS_EXE = MUSIC_DIR / "build/src/MUSIChydro", ISS_DIR / "build/src/iSS.e"
+SMASH_EXE = EXT / "SMASH/build/smash"
 TAB, FIG = ROOT / "results/tables/m10", ROOT / "results/figures/m10"
 WORK = ROOT / "data/generated/m10"
 
@@ -86,8 +87,19 @@ VARIANTS = {
     "ideal":   {"eta_s": 0.0,  "bulk": False, "label": r"ideal ($\eta/s = 0$)"},
     "etas020": {"eta_s": 0.20, "bulk": False, "label": r"$\eta/s = 0.20$"},
     "bulk":    {"eta_s": 0.12, "bulk": True,  "label": r"$\eta/s = 0.12$ + $\zeta/s(T)$"},
+    # pre-equilibrium: the same profile, read as ENERGY per unit rapidity, free-streamed
+    # to tau_fs = 1 fm/c (hicpy.freestream), Landau-matched, hydro starts there with the
+    # streamed flow and shear stress (MUSIC Initial_profile 93)
+    # hadronic afterburner: iSS samples the SMASH hadron list (no decays) on the surface of a
+    # hydro run with the matching EOS (hotQCD + SMASH HRG, EOS_to_use 91); SMASH then
+    # rescatters, annihilates and decays them (scripts/m10_build_smash.sh)
+    "smash": {"eta_s": 0.12, "bulk": False, "afterburner": "smash", "eos": 91,
+              "label": r"$\eta/s = 0.12$ + SMASH"},
+    "freestream": {"eta_s": 0.12, "bulk": False, "fs_tau": 1.0,
+                   "label": r"$\eta/s = 0.12$, free streaming 1 fm/$c$"},
 }
 Y_SAMPLE = 1.5           # hadrons sampled in |y| < 1.5 (boost invariant)
+Y_SAMPLE_SMASH = 2.5     # wider with the afterburner: rescattering near |y| ~ 0.8 needs neighbours
 ETA_FLOW, PT_FLOW = 0.8, (0.2, 3.0)    # ALICE-like reference particles
 PT_EDGES = np.round(np.arange(0.0, 3.01, 0.1), 3)
 # charges of the hadrons and leptons that survive iSS's decays (UrQMD table)
@@ -96,10 +108,66 @@ CHARGE = {211: 1, 321: 1, 2212: 1, 3222: 1, 3112: -1, 3312: -1, 3334: -1, 11: -1
 SPECIES = {"pi": 211, "K": 321, "p": 2212}
 
 
+_ISS_CHARGES: dict = {}
+
+
+def _iss_charges():
+    """Charges from iSS's SMASH hadron table (pid name mass width deg B S C bottom
+    isospin-deg charge n_decays; decay lines follow each particle)."""
+    if not _ISS_CHARGES:
+        f = ISS_DIR / "iSS_tables" / "pdg-SMASH.dat"
+        if f.exists():
+            for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+                v = line.split()
+                if len(v) == 12:
+                    try:
+                        float(v[1]); continue                 # a decay line has a number in column 2
+                    except ValueError:
+                        _ISS_CHARGES[abs(int(v[0]))] = int(v[10]) * (1 if int(v[0]) > 0 else -1)
+    return _ISS_CHARGES
+
+
+def pdg_charge(code):
+    """Electric charge of a PDG Monte Carlo code from its quark content
+    (mesons: digits n_q2 n_q3, baryons n_q1 n_q2 n_q3; excited-state prefixes
+    ignored).  None for codes it cannot read (nuclei, special codes)."""
+    a = abs(int(code))
+    if a in CHARGE:
+        return int(np.sign(code)) * CHARGE[a]
+    tab = _iss_charges()
+    if a in tab:                                  # SMASH-specific codes (e.g. 19932119 = N(2250)0)
+        return int(np.sign(code)) * tab[a]
+    if a > 9999999:
+        return None
+    q = a % 10000
+    q1, q2, q3 = (q // 1000) % 10, (q // 100) % 10, (q // 10) % 10
+    if not (1 <= q3 <= 6) or not (1 <= q2 <= 6):
+        return None
+    up = {1: -1, 2: 2, 3: -1, 4: 2, 5: -1, 6: 2}                   # 3 x quark charge
+    if q1 == 0:                                                     # meson q2 qbar3
+        c = up[q2] - up[q3] if q2 not in (3, 5) else up[q3] - up[q2]
+    else:                                                           # baryon q1 q2 q3
+        c = up[q1] + up[q2] + up[q3]
+    if c % 3:
+        return None
+    return int(np.sign(code)) * (c // 3)
+
+
+_CHARGE_CACHE: dict = {}
+
+
 def charge(pid):
-    a = np.abs(pid)
-    q = np.array([CHARGE.get(int(x), 99) for x in a])
-    return np.where(q == 99, 99, np.sign(pid) * q)
+    """Charges of an array of PDG codes (99 where no rule applies)."""
+    pid = np.asarray(pid)
+    u, inv = np.unique(pid, return_inverse=True)
+    q = np.empty(len(u), int)
+    for k, c in enumerate(u):
+        c = int(c)
+        if c not in _CHARGE_CACHE:
+            v = pdg_charge(c)
+            _CHARGE_CACHE[c] = 99 if v is None else v
+        q[k] = _CHARGE_CACHE[c]
+    return q[inv].reshape(pid.shape)
 
 
 # ===========================================================================
@@ -199,15 +267,16 @@ def load_centrality():
 def music_input(var, s_factor):
     v = VARIANTS[var]
     visc = 1 if (v["eta_s"] > 0 or v["bulk"]) else 0
+    fs = v.get("fs_tau")
     p = {
-        "echo_level": 1, "mode": 2, "Initial_profile": 8, "initialize_with_entropy": 1,
+        "echo_level": 1, "mode": 2, "Initial_profile": 93 if fs else 8, "initialize_with_entropy": 0 if fs else 1,
         "Initial_Distribution_input_filename": "initial.dat", "s_factor": f"{s_factor:.6g}",
         "Eta_plateau_size": 20.0, "Eta_fall_off": 0.7, "boost_invariant": 1,
-        "Initial_time_tau_0": TAU0, "Total_evolution_time_tau": 40.0, "Delta_Tau": 0.02,
+        "Initial_time_tau_0": fs or TAU0, "Total_evolution_time_tau": 40.0, "Delta_Tau": 0.02,
         "Eta_grid_size": 14.0, "Grid_size_in_eta": 1,
         "X_grid_size_in_fm": 2 * X_MAX, "Y_grid_size_in_fm": 2 * X_MAX,
         "Grid_size_in_x": len(grid()), "Grid_size_in_y": len(grid()),
-        "EOS_to_use": 9,
+        "EOS_to_use": v.get("eos", 9),
         "Viscosity_Flag_Yes_1_No_0": visc, "Include_Shear_Visc_Yes_1_No_0": 1 if v["eta_s"] > 0 else 0,
         "Shear_to_S_ratio": v["eta_s"], "T_dependent_Shear_to_S_ratio": 0,
         "Include_Bulk_Visc_Yes_1_No_0": 1 if v["bulk"] else 0, "T_dependent_Bulk_to_S_ratio": 8,
@@ -223,10 +292,12 @@ def music_input(var, s_factor):
 
 def iss_args(var, n_samples, seed):
     bulk = 1 if VARIANTS[var]["bulk"] else 0
-    p = {"hydro_mode": 1, "afterburner_type": 1, "turn_on_bulk": bulk, "include_deltaf_bulk": bulk,
+    smash = VARIANTS[var].get("afterburner") == "smash"
+    ys = Y_SAMPLE_SMASH if smash else Y_SAMPLE
+    p = {"hydro_mode": 1, "afterburner_type": 2 if smash else 1, "turn_on_bulk": bulk, "include_deltaf_bulk": bulk,
          "include_deltaf_shear": 1 if VARIANTS[var]["eta_s"] > 0 else 0,
-         "perform_decays": 1, "MC_sampling": 4, "number_of_repeated_sampling": n_samples,
-         "maximum_sampling_events": max(n_samples, 10), "y_LB": -Y_SAMPLE, "y_RB": Y_SAMPLE,
+         "perform_decays": 0 if smash else 1, "MC_sampling": 4, "number_of_repeated_sampling": n_samples,
+         "maximum_sampling_events": max(n_samples, 10), "y_LB": -ys, "y_RB": ys,
          "calculate_vn": 0, "calculate_dN_deta": 0, "calculate_dN_dxt": 0, "calculate_dN_dphi": 0,
          "store_samples_in_memory": 1, "use_binary_format": 1, "use_OSCAR_format": 0,
          "use_gzip_format": 0, "output_samples_into_files": 0, "randomSeed": seed}
@@ -324,6 +395,79 @@ def _jsonable(o):
     return o
 
 
+def write_oscar(path, samples):
+    """iSS samples -> SMASH List-modus input (OSCAR2013 particle_lists), all
+    samples in one file, one '# event' block each."""
+    with open(path, "w") as f:
+        f.write("#!OSCAR2013 particle_lists t x y z mass p0 px py pz pdg ID charge\n")
+        f.write("# Units: fm fm fm fm GeV GeV GeV GeV GeV none none e\n")
+        for k, a in enumerate(samples):
+            q = charge(a["pid"])
+            if np.any(q == 99):
+                raise RuntimeError(f"PDG codes with no charge rule: {sorted(set(a['pid'][q == 99]))[:10]}")
+            f.write(f"# event {k} out {len(a)}\n")
+            cols = np.column_stack([a["t"], a["x"], a["y"], a["z"], a["m"], a["E"], a["px"], a["py"], a["pz"]])
+            for j, (row, pid, qq) in enumerate(zip(cols, a["pid"], q)):
+                f.write(" ".join(f"{v:.7g}" for v in row) + f" {int(pid)} {j} {int(qq)}\n")
+            f.write(f"# event {k} end 0 impact   0.000 scattering_projectile_target no\n")
+
+
+def read_oscar(path):
+    """SMASH Oscar2013 final particle lists -> list of REC arrays (one per event)."""
+    out, rows = [], []
+    with open(path) as f:
+        for line in f:
+            if line.startswith("#"):
+                if " end" in line and rows:
+                    arr = np.array(rows, float)
+                    a = np.zeros(len(arr), REC)
+                    a["t"], a["x"], a["y"], a["z"], a["m"], a["E"] = arr[:, 0], arr[:, 1], arr[:, 2], arr[:, 3], arr[:, 4], arr[:, 5]
+                    a["px"], a["py"], a["pz"], a["pid"] = arr[:, 6], arr[:, 7], arr[:, 8], arr[:, 9].astype(int)
+                    out.append(a); rows = []
+                elif " end" in line:
+                    out.append(np.zeros(0, REC))
+                continue
+            v = line.split()
+            if len(v) >= 10:
+                rows.append([float(x) for x in v[:9]] + [int(v[9])])
+    return out
+
+
+def run_smash(d, samples, seed, threads):
+    """Hadronic rescattering, annihilation and final decays with SMASH (List modus)."""
+    if not SMASH_EXE.exists():
+        raise RuntimeError("SMASH not built: bash scripts/m10_build_smash.sh")
+    sd = d / "smash"; sd.mkdir(exist_ok=True)
+    write_oscar(sd / "sample0", samples)
+    (sd / "config.yaml").write_text(f"""Logging:
+    default: WARN
+General:
+    Modus: List
+    Time_Step_Mode: None
+    Delta_Time: 0.1
+    End_Time: 100.0
+    Randomseed: {seed}
+    Nevents: {len(samples)}
+Output:
+    Output_Interval: 100.0
+    Particles:
+        Format: ["Oscar2013"]
+        Only_Final: Yes
+Modi:
+    List:
+        File_Directory: "{sd}"
+        File_Prefix: "sample"
+        Shift_Id: 0
+""")
+    with open(d / "smash.log", "w") as log:
+        r = subprocess.run([str(SMASH_EXE), "-i", str(sd / "config.yaml"), "-o", str(sd / "out"), "-f"],
+                           cwd=sd, stdout=log, stderr=subprocess.STDOUT, env=dict(os.environ, OMP_NUM_THREADS=str(threads)))
+    f = sd / "out" / "particle_lists.oscar"
+    if r.returncode != 0 or not f.exists():
+        raise RuntimeError("SMASH failed: " + "\n".join((d / "smash.log").read_text().splitlines()[-15:]))
+    return read_oscar(f)
+
+
 def run_event(job):
     var, i, s_factor, n_samples, threads, keep, *opt = job
     ev = glauber_event(i, b=opt[0] if opt else None)
@@ -332,7 +476,11 @@ def run_event(job):
     e2, psi2 = eccentricity(s, x, 2); e3, psi3 = eccentricity(s, x, 3)
     d = WORK / var / f"ev{i}"
     shutil.rmtree(d, ignore_errors=True); (d / "results").mkdir(parents=True)
-    write_initial(d / "initial.dat", s, x)
+    if VARIANTS[var].get("fs_tau"):
+        from hicpy.freestream import landau_match, stream, write_music_profile
+        write_music_profile(d / "initial.dat", x, landau_match(stream(s, x, VARIANTS[var]["fs_tau"])))
+    else:
+        write_initial(d / "initial.dat", s, x)
     (d / "music_input").write_text(music_input(var, s_factor))
     env = dict(os.environ, HYDROPROGRAMPATH=str(MUSIC_DIR), OMP_NUM_THREADS=str(threads))
     t0 = time.time()
@@ -355,7 +503,14 @@ def run_event(job):
     if r.returncode != 0 or not (d / "particle_samples.bin").exists():
         tail = (d / "iss.log").read_text().splitlines()[-15:]
         raise RuntimeError(f"iSS failed for event {i} ({var}), exit {r.returncode}:\n" + "\n".join(tail))
-    obs = event_observables(read_samples(d / "particle_samples.bin"))
+    samples = read_samples(d / "particle_samples.bin")
+    t_smash = 0.0
+    if VARIANTS[var].get("afterburner") == "smash":
+        t0 = time.time()
+        samples = run_smash(d, samples, SEED0 % 100000 + i, threads)
+        t_smash = time.time() - t0
+    obs = event_observables(samples)
+    obs["t_smash_s"] = round(t_smash, 1)
     if not keep:
         shutil.rmtree(d, ignore_errors=True)
     rec = {"variant": var, "i": i, "b": ev["b"], "npart": ev["npart"], "ncoll": ev["ncoll"],
@@ -394,7 +549,10 @@ def cmd_calibrate(a):
                      "t_iss_s": [r["t_iss_s"] for r in recs]})
         print(f"  [{a.variant}] iteration {it}: s_factor = {sf:.4g} -> dN_ch/deta(0-5%) = {dn:.1f}"
               f"  (MUSIC {np.mean(hist[-1]['t_music_s']):.0f} s, iSS {np.mean(hist[-1]['t_iss_s']):.0f} s per event)")
-        sf_new = sf * DNDETA_0_5[0] / dn
+        # multiplicity ~ entropy: linear in s_factor for an entropy profile,
+        # ~ s_factor^(3/4) when s_factor scales the ENERGY density (free streaming)
+        power = 4.0 / 3.0 if VARIANTS[a.variant].get("fs_tau") else 1.0
+        sf_new = sf * (DNDETA_0_5[0] / dn) ** power
         if abs(dn / DNDETA_0_5[0] - 1) < 0.01:
             break
         sf = sf_new
@@ -583,7 +741,7 @@ def cmd_analyze(a):
     ang = json.loads((ROOT / "results/tables/m07/m07_PbPb.json").read_text())
     ang = {c["class"]: c for c in ang["classes"]}
     cls_mid = {c["class"]: 0.5 * sum(map(float, c["class"].rstrip("%").split("-"))) for c in cen["classes"]}
-    colors = {"nominal": "C0", "ideal": "C3", "etas020": "C2", "bulk": "C1"}
+    colors = {"nominal": "C0", "ideal": "C3", "etas020": "C2", "bulk": "C1", "freestream": "C4"}
 
     # --- initial conditions
     fig, axs = plt.subplots(1, 3, figsize=(12, 3.9))

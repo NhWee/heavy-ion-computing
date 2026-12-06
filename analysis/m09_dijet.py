@@ -372,6 +372,32 @@ def atlas(args) -> int:
                 if "chi2" in r:
                     tot.setdefault(mk, [0.0, 0]); tot[mk][0] += r["chi2"]; tot[mk][1] += r["ndf"]
     res["chi2_total"] = {k: {"chi2": v[0], "ndf": v[1]} for k, v in tot.items()}
+    # PYTHIA's own pp x_J is more imbalanced than ATLAS's pp (see the pp chi2):
+    # compare the MODIFICATION, Pb-Pb / pp, which cancels the pp mismodelling.
+    rtot = {}
+    for g, mv in res["groups"].items():
+        for mk, bins in mv.items():
+            for key, r in bins.items():
+                pp = res["pp"][key]
+                if "data" not in r or "data" not in pp:
+                    continue
+                hm, hp = np.array(r["model"]), np.array(pp["model"])
+                em, ep = np.array(r["model_err"]), np.array(pp["model_err"])
+                dm, dp = np.array(r["data"]), np.array(pp["data"])
+                sdm, sdp = np.array(r["data_err"]), np.array(pp["data_err"])
+                rm, rd = hm / hp, dm / dp
+                erm = rm * np.hypot(em / hm, ep / hp)
+                erd = rd * np.hypot(sdm / dm, sdp / dp)
+                ok = np.isfinite(rm) & np.isfinite(rd) & (erd > 0)
+                r["ratio_model"], r["ratio_data"], r["ratio_data_err"] = rm.tolist(), rd.tolist(), erd.tolist()
+                r["ratio_chi2"] = float(np.sum((rm - rd)[ok] ** 2 / (erd[ok] ** 2 + erm[ok] ** 2)))
+                r["ratio_ndf"] = int(ok.sum())
+                rtot.setdefault(mk, [0.0, 0]); rtot[mk][0] += r["ratio_chi2"]; rtot[mk][1] += r["ratio_ndf"]
+    res["ratio_chi2_total"] = {k: {"chi2": v[0], "ndf": v[1]} for k, v in rtot.items()}
+    if rtot:
+        print("[chi2] Pb-Pb / pp x_J modification, all groups and pT1 bins:")
+        for k, v in sorted(rtot.items(), key=lambda kv: kv[1][0]):
+            print(f"   {k:<24} {v[0]:7.1f}/{v[1]}")
     if tot:
         print("[chi2] x_J shape, all groups and pT1 bins:")
         for k, v in sorted(tot.items(), key=lambda kv: kv[1][0]):
