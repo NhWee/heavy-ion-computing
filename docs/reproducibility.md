@@ -30,6 +30,10 @@
 
 ## 3. CI (`.github/workflows/ci.yml`)
 
+2026-12-06까지 CI는 **한 번도 실행 단계에 들어가지 못했다**: `actions/setup-python`의 `cache: pip`이 `requirements.txt`를 찾지
+못해 첫 단계에서 실패했다 (이 브랜치의 모든 실행이 빨간불). `cache-dependency-path: environment/requirements-cloud.txt`로 고친 뒤
+세 작업이 모두 통과했다 (커밋 6e64245). 빨간불을 오래 두면 진짜 실패를 알아볼 수 없게 된다 — 이것도 재현성 문제다.
+
 - `python-arm`: 단위 테스트, Module 1 전체 사슬, 커밋된 결과와의 비교 (PYTHIA 8.312.1).
 - `pdf-arm`: Module 5 테스트 (PYTHIA 8.318.3).
 - `hydro-smoke`: MUSIC·iSS를 고정 커밋으로 빌드하고 사건 하나 (b = 9 fm, 0.4 fm 격자, 표본 100개, 약 1분):
