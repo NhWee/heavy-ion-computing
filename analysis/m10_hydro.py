@@ -571,12 +571,23 @@ def events_file(var):
     return TAB / f"m10_events_{var}.jsonl"
 
 
+def write_runinfo(var):
+    """Where the events of `var` were made: the external-code commits and build
+    (compiler, date) of THIS machine, written when `run` starts.  `analyze`
+    copies it, so re-analysing elsewhere does not relabel the events."""
+    vf = EXT / "hydro_versions.json"
+    info = {"codes": json.loads(vf.read_text()) if vf.exists() else None,
+            "written_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "cpus": os.cpu_count()}
+    (TAB / f"m10_runinfo_{var}.json").write_text(json.dumps(info, indent=1) + "\n")
+
+
 def cmd_run(a):
     cen = load_centrality()
     cal = load_calib()
     if a.variant not in cal:
         sys.exit(f"no s_factor for {a.variant}: run `calibrate --variant {a.variant}` first")
     sf = cal[a.variant]["s_factor"]
+    write_runinfo(a.variant)
     f = events_file(a.variant)
     done = set()
     if f.exists():
@@ -673,6 +684,20 @@ def summarize(var, cen):
     return out
 
 
+def _codes_of(var, current):
+    """Code provenance of the events of `var`: the run-time record if there is
+    one, else what the existing result file says, else this machine's build."""
+    ri = TAB / f"m10_runinfo_{var}.json"
+    if ri.exists():
+        return json.loads(ri.read_text())["codes"]
+    old = TAB / f"m10_{var}.json"
+    if old.exists():
+        prev = json.loads(old.read_text()).get("codes")
+        if prev:
+            return prev
+    return current
+
+
 def cmd_analyze(a):
     import matplotlib
     matplotlib.use("Agg")
@@ -694,7 +719,7 @@ def cmd_analyze(a):
         kappa2 = float(np.sum(e * v) / np.sum(e * e))      # least-squares slope through 0
         res = {"kappa2_all_classes": kappa2, "variant": var, "settings": VARIANTS[var] | {"tau0": TAU0, "e_sw": E_SW, "w": W_NUC,
                                                              "k_gamma": K_GAMMA, "grid": [X_MAX, DX]},
-               "s_factor": cal.get(var, {}).get("s_factor"), "codes": versions, "classes": rows}
+               "s_factor": cal.get(var, {}).get("s_factor"), "codes": _codes_of(var, versions), "classes": rows}
         (TAB / f"m10_{var}.json").write_text(json.dumps(res, indent=1))
         print(f"\n[{var}] s_factor = {res['s_factor']:.4g}")
         print("  class    nev  Npart  dNch/deta   <pT> pi    K      p     K/pi  p/pi   eps2   v2{2}          eps3   v3{2}")

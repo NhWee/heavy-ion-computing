@@ -41,3 +41,4 @@ Thumbs.db
 # --- third-party codes built locally (Module 10: MUSIC, iSS)
 external/
 data/generated/m10/
+data/generated/m10_quench/

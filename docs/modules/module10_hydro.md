@@ -3,7 +3,7 @@
 상태(2026-11-22): **완료 (모형) — WSL2 정식** (nominal 구간당 30, 변형 20 유체 사건) — Glauber 초기 조건 → MUSIC(2+1D 점성 유체) → iSS(Cooper–Frye + 공명 붕괴)
 사슬이 돌고, 매개변수 하나(s_factor)를 0–5 % dN_ch/dη에 맞춘 뒤 다중도·⟨pT⟩·v₂·v₃를 **예측**한다.
 재현: `bash scripts/run_all_pythia.sh m10` (16코어 ~3시간; 중단되면 `M10_RESUME=1`로 이어서).
-측정 비교 §3 (2026-12-06). 추가: 유체 매질 속 에너지 손실 §7, free streaming §8, SMASH 재산란 §9. 남은 것: JETSCAPE/JEWEL(§5).
+측정 비교 §3 (2026-12-06). 추가: 유체 매질 속 에너지 손실 §4, free streaming §5, SMASH 재산란 §6. 남은 것: JETSCAPE/JEWEL(§8).
 
 ---
 
@@ -138,10 +138,10 @@ ALICE HEPData 세 기록(dN_ch/dη, v_n, π/K/p)과 직접 비교 (`python analy
   보간하면 v₂에서 0.147 [0.133, 0.160], v₃에서 0.177 [0.165, 0.189] — **하나의 η/s로 둘을 맞추지 못한다** → 초기 조건의 ε₃/ε₂가
   문제 (Glauber + Gamma 요동).
 - **입자 비**: K/π 0.186 vs 0.161, p/π 0.051 vs 0.044 — 16 % 높다 (얼어붙음 온도의 열적 비). ALICE의 p/π는 중심으로 갈수록
-  작아지는데(0.051 → 0.044), 재산란 없는 유체는 평평하다 → p p̄ 소멸 (§9 SMASH).
+  작아지는데(0.051 → 0.044), 재산란 없는 유체는 평평하다 → p p̄ 소멸 (§6 SMASH).
 - **⟨pT⟩ (0.4–3 GeV/c, 외삽 없음)**: 측정이 전단만 넣은 변형(높음)과 bulk 변형(낮음) 사이 → 더 약한 ζ/s.
 
-## 7. 팽창하는 매질 속 에너지 손실 (Modules 9 × 10) — `analysis/m10_quench.py`
+## 4. 팽창하는 매질 속 에너지 손실 (Modules 9 × 10) — `analysis/m10_quench.py`
 
 **무엇을**: Module 9는 정적 매질(상처 입은 핵자 밀도, 처음 모양 그대로)에서 parton이 에너지를 잃게 했다. 여기서는 같은 손실을
 MUSIC 유체의 온도 장 T(τ, x, y)로 계산한다. MUSIC이 0.1 fm/c마다 0.4 fm 격자로 T를 내보내고(e > 0.18 GeV/fm³, 얼어붙음까지),
@@ -168,7 +168,7 @@ parton은 충돌 지점에서 빛의 속도로 직진한다:
 3. 구간당 6사건이라 v₂에 기하 요동이 크다 (20–30 %의 6사건은 ε₂ = 0.26으로 30–40 %의 0.43보다 훨씬 작다) — 같은 사건끼리의
    비교(정적 vs 유체)는 유효하지만 측정과의 χ²는 WSL2 큰 통계(`run_all_pythia.sh m10q`, 구간당 20사건)로 다시 본다.
 
-## 8. pre-equilibrium free streaming — `src/hicpy/freestream.py`, 변형 `freestream`
+## 5. pre-equilibrium free streaming — `src/hicpy/freestream.py`, 변형 `freestream`
 
 **무엇을**: 지금까지 유체는 τ₀ = 0.6 fm/c에 **정지 상태로** 시작했다. 실제로는 그 전에 입자들이 거의 상호작용 없이 퍼지며
 흐름과 비등방 압력을 만든다. 같은 √(T_A T_B) 분포를 τ → 0의 **에너지** 밀도 dE/(dη d²x)로 읽고, 질량 없는 입자가 사방으로
@@ -193,18 +193,48 @@ v₂ ×1.14, v₃ ×1.20, ⟨pT⟩ ×1.11–1.13, 측정 대비:
 2. **같은 분포를 에너지로 읽으면 다중도의 중심도 의존이 달라진다**: 엔트로피 ∝ e^{3/4}라 중심과 주변의 차이가 줄어 주변이 46 %
    넘친다. 초기 조건 매개변수(TRENTo의 p, 핵자 폭)는 "엔트로피로 읽느냐 에너지로 읽느냐"와 함께 다시 맞춰야 한다.
 
-## 4. 다음
-- 강입자 재산란: SMASH (GitHub, GPL) — iSS 출력 → SMASH afterburner.
-- pre-equilibrium: free streaming (τ_fs ~ 1 fm/c).
-- Module 9의 에너지 손실을 이 유체 위에서 (팽창하는 매질, 시간에 따라 식는 밀도).
+## 6. 강입자 재산란: SMASH — `scripts/m10_build_smash.sh`, 변형 `smash`
 
-## 5. JETSCAPE와 JEWEL — 이번에 하지 않은 것과 이유
+**무엇을**: 유체가 얼어붙은 뒤에도 강입자는 서로 부딪힌다 (공명 생성, p p̄ 소멸, 파이온이 무거운 입자를 밀어냄). iSS가 SMASH의
+강입자 목록으로 얼어붙는 면에서 강입자를 뽑고(붕괴는 하지 않음, |y| < 2.5), SMASH(List 방식)가 재산란·소멸·최종 붕괴를 한다.
+유체는 SMASH의 강입자 기체와 맞는 상태 방정식(hotQCD + SMASH HRG, EOS_to_use 91)으로 돈다.
+- 빌드: SMASH-3.2는 **정확히 Pythia 8.312**를 요구한다 — WSL2 hic env의 conda pythia8과 같은 버전. 클라우드에서는 pythia.org에
+  접속이 안 돼, 잠금 파일에 적힌 conda-forge 패키지(md5 확인)를 풀어 썼다. Eigen3가 추가로 필요하다.
+- 입력: SMASH는 OSCAR2013 줄마다 전하를 PDG 번호와 대조한다. 쿼크 구성으로 전하를 계산하는 규칙을 쓰고, SMASH 고유 번호
+  (예: 19932119 = N(2250)⁰)는 iSS의 SMASH 입자 표에서 읽는다. 규칙과 표가 335개 번호에서 모두 같음을 확인.
+- 비용: 중심 사건 표본 하나에 약 20초 → 이 변형은 표본을 20개로 줄였다 (주변은 다중도에 반비례해 최대 160개).
+
+**결과** (클라우드, 구간당 3사건, s_factor 166.5; 같은 초기 조건의 nominal 대비 v₂ ×1.01, v₃ ×1.02, ⟨pT⟩ π ×1.00, K ×1.05,
+p ×1.13, dN_ch/dη ×1.07):
+
+| 0–5 % / 50–60 % | nominal | + SMASH | ALICE |
+|---|---|---|---|
+| p/π | 0.051 / 0.051 | **0.044** / 0.044 | **0.044** / 0.051 |
+| K/π | 0.186 / 0.186 | 0.176 / 0.182 | 0.161 / 0.154 |
+| ⟨pT⟩ p, 0.4–3 GeV/c | 1.395 / 1.332 | 1.553 / 1.438 | 1.422 / 1.223 |
+
+1. **반양성자 소멸이 중심 충돌의 p/π를 맞춘다** (0.051 → 0.044 = ALICE). 그러나 측정에서 주변으로 갈수록 p/π가 커지는 경향
+   (0.044 → 0.051)은 나오지 않는다 — 주변 충돌의 짧은 강입자 단계에서도 소멸이 같은 비율로 일어난다. 얼어붙음 조건(e_sw)이나
+   화학적 얼어붙음의 중심도 의존이 남은 질문.
+2. **파이온 바람**이 양성자를 13 % 밀어낸다 — 전단 점성만 있는 유체에 더하면 측정(1.42)을 넘는다(1.55). §2의 bulk 점성(⟨pT⟩ −25 %)과
+   함께 써야 측정 사이에 들어온다: bulk 점성 + 재산란이 표준 사슬인 이유가 숫자로 보인다.
+3. v₂, v₃는 재산란으로 거의 변하지 않는다 (1–2 %) — 이 사슬에서 흐름은 유체 단계에서 정해진다.
+4. 구간당 3사건이라 클래스별 다중도·v_n의 측정 χ²는 요동이 크다 (같은 사건끼리의 비만 정량적). WSL2: `M10_VARIANTS="smash
+   freestream freestream_bulk" M10_RESUME=1 bash scripts/run_all_pythia.sh m10`.
+
+## 7. 다음
+- WSL2 큰 통계: free streaming, free streaming + bulk, SMASH 변형 (구간당 20사건), 유체 매질 손실 (`m10q`, 구간당 20사건).
+- bulk 점성 + SMASH + free streaming을 함께 — 지금은 하나씩만 켰다. ⟨pT⟩와 p/π를 함께 맞추려면 셋이 같이 있어야 한다는 것이 §3–6의 결론.
+- 초기 조건: v₂와 v₃를 같은 η/s로 맞추지 못한다 → 핵자 폭 w, 요동 k, TRENTo p를 바꿔 ε₃/ε₂ 확인.
+- 유체 매질 손실: 손실 시작 시각(τ₀ 이전), T_c 근처 강화 — 고 pT v₂를 키우는 후보.
+
+## 8. JETSCAPE와 JEWEL — 이번에 하지 않은 것과 이유
 
 - **JEWEL** (jet quenching MC, hepforge): 클라우드에서 jewel.hepforge.org 접속 불가. Module 9의 단순 모형을 대체할 후보.
 - **JETSCAPE**: MUSIC, iSS, 제트 에너지 손실(MATTER/LBT), 강입자 재산란을 엮는 틀 — 이 모듈의 사슬을 포함한다. 빌드 요구
   (Pythia8, HDF5, Boost, ROOT 선택)가 커서 별도 단계로 둔다. 이 모듈이 그 안의 유체 부분을 손으로 먼저 이해하는 단계.
 
-## 6. 실행
+## 9. 실행
 
 ```bash
 bash scripts/m10_build_hydro.sh                                   # MUSIC + iSS (고정 커밋), ~30 s
@@ -213,4 +243,7 @@ python analysis/m10_hydro.py calibrate --variant nominal --n 8     # s_factor
 python analysis/m10_hydro.py run --variant nominal --per-class 30  # 결과는 results/tables/m10/m10_events_nominal.jsonl
 python analysis/m10_hydro.py analyze
 ```
-변형: `--variant ideal | etas020 | bulk` (각각 따로 보정). 사건 하나: 0–5 %에서 MUSIC 단일 스레드 ~5분, iSS ~1초.
+변형: `--variant ideal | etas020 | bulk | freestream | freestream_bulk | smash` (각각 따로 보정; free streaming은 `--start 30`,
+SMASH는 `bash scripts/m10_build_smash.sh` 뒤 `--start 156 --samples 20`). 사건 하나: 0–5 %에서 MUSIC 단일 스레드 ~5분, iSS ~1초,
+SMASH 표본당 ~20초. 설치 확인: `python analysis/m10_hydro.py smoke` (~1분, CI와 같음).
+유체 매질 손실: `python analysis/m10_quench.py media --per-class 6 && python analysis/m10_quench.py model`.

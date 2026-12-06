@@ -140,7 +140,7 @@ L², E^1/3 16 / 42 GeV.)
 - **ATLAS x_J** (ins2075431, R = 0.4, 선두 제트 126–224 GeV): PYTHIA pp부터 ATLAS pp보다 불균형 (⟨x_J⟩ 0.74 vs 0.76).
   Pb–Pb/pp 변화량으로 비교하면 **에너지 의존 + 손실 요동** 모형이 맞는다 (L, E^1/3, 요동 113/150; 손실 없음 708/150).
 - 강입자(R_AA, v₂)와 제트(x_J)가 서로 다른 모형을 고른다 — 제트를 parton 하나처럼 다루는 이 모형의 한계.
-- 팽창하는 매질(Module 10 MUSIC의 T(τ, x, y))에서의 같은 계산: [`module10_hydro.md`](module10_hydro.md) §7.
+- 팽창하는 매질(Module 10 MUSIC의 T(τ, x, y))에서의 같은 계산: [`module10_hydro.md`](module10_hydro.md) §4.
 
 ## 3. 다음
 

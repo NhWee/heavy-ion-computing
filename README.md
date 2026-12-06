@@ -15,7 +15,7 @@
 
 ---
 
-## 1. 현재 상태 (2026-11-19)
+## 1. 현재 상태 (2026-12-06)
 
 | 모듈 | 내용 | 상태 |
 |---|---|---|
@@ -24,13 +24,15 @@
 | Module 2 | PYTHIA 8 minimum bias pp 13 TeV | **완료** — ALICE dN/dη 대비 MC/data = 1.06; MPI pT0Ref 2.40이면 1.003. pT 0.4–0.8 GeV/c 초과(+12–15 %)는 **π에서 온다**; π 출처 분해 → 원인은 조성이 아니라 운동량 재분배(재산란이 일부 고침); 다중도 의존성: 기묘도 증가(Λ, Ξ, Ω)를 PYTHIA는 못 만듦 — rope 기본값은 수준만 올림 |
 | Module 3 | HepMC · PDG 이벤트 레코드 | **완료** — PYTHIA history → HepMC3 변환기, 전역 보존 검사 통과, 꼭짓점별 보존은 단계에 따라 다름 |
 | Module 4 | FastJet | **완료** — anti-kT/kT/CA, 제트 면적, 배경 삽입·ρA 차감 (중이온 동기) |
-| Module 5 | 양성자·핵 PDF (PYTHIA 내장 NNPDF2.3, EPS09) | **완료** — 합 규칙, LHC x 영역, 납의 shadowing |
+| Module 5 | 양성자·핵 PDF (PYTHIA 내장 NNPDF2.3, EPS09) | **완료** — 합 규칙, LHC x 영역, 납의 shadowing; EPPS21(NLO, LHAPDF) 경로 추가 — WSL2에서 세트를 받아 실행 |
 | Module 6 | Monte Carlo Glauber (Pb–Pb, p–Pb 5.02 TeV) | **완료** — σ_PbPb 7.64 b (ALICE 측정 7.67 ± 0.25), ALICE 중심도 표와 0.2–1.4 % 일치, 계통 불확실성 |
-| Module 7 | PYTHIA Angantyr p–Pb, Pb–Pb 5.02 TeV | **1차 완료** — 중심 Pb–Pb dN_ch/dη MC/data 0.94, p–Pb 1.10, σ_pPb 맞음; Glauber는 Module 6과 비교; 기묘도 증가·radial flow 없음 |
+| Module 7 | PYTHIA Angantyr p–Pb, Pb–Pb 5.02 TeV | **완료** — Pb–Pb dN_ch/dη MC/data 0.94 (0–5 %) → 0.74 (70–80 %, ALICE 표 전체), p–Pb 1.10; 기묘도 증가·radial flow 없음 |
 | Module 8 | 공개 데이터 직접 분석: CMS Open Data 이중뮤온 (pp 8 TeV) | **완료** — 6150만 사건; 질량 척도 −0.1 %(쿼코늄)·−0.3 %(Z), Υ 분해능 0.62 %(barrel), Υ(2S)/Υ(1S) 원시 0.469 |
-| Module 9 | Jet quenching: Glauber 기하 위 에너지 손실 | **1차 완료 (모형)** — κ 하나를 CMS R_AA(0–5 %, 6–9 GeV) = 0.13에 맞추면 중심도 의존이 나오고, pT 의존과 고 pT v₂가 L·L²·에너지 의존을 가름 (v₂는 L² 쪽); 이중 제트 A_J는 손실 요동과 겹쳐 L·L²를 못 가름; 전체 측정 비교 대기 |
-| Module 10 | 점성 유체역학: MUSIC + iSS, Glauber 초기 조건 | **완료 (모형, WSL2 정식)** — s_factor 하나를 0–5 % dN_ch/dη에 맞추면 v₂(0.033 → 0.118), v₃, π/K/p의 질량 순서 ⟨pT⟩·v₂(pT)가 나옴 (Angantyr에 없던 것); η/s는 v_n을 (v₃가 더 민감, 작은 계에서 더 큼), ζ/s는 ⟨pT⟩를 −23 % 바꿈; 측정 비교 대기 |
+| Module 9 | Jet quenching: Glauber 기하 위 에너지 손실 | **1차 완료 (모형)** — κ 하나를 CMS R_AA(0–5 %, 6–9 GeV) = 0.13에 맞추면 중심도 의존이 나오고, pT 의존과 고 pT v₂가 L·L²·에너지 의존을 가름 (v₂는 L² 쪽); CMS R_AA(pT)는 L², E⁰ (χ² 50/64), 고 pT v₂도 L² 쪽; ATLAS x_J 변화량은 에너지 의존 + 손실 요동을 고름 — 강입자와 제트가 다른 모형을 고름; 팽창하는 MUSIC 매질에서는 고 pT v₂가 절반으로 |
+| Module 10 | 점성 유체역학: MUSIC + iSS, Glauber 초기 조건 | **완료 (모형, WSL2 정식)** — s_factor 하나를 0–5 % dN_ch/dη에 맞추면 v₂(0.033 → 0.118), v₃, π/K/p의 질량 순서 ⟨pT⟩·v₂(pT)가 나옴 (Angantyr에 없던 것); η/s는 v_n을, ζ/s는 ⟨pT⟩를 바꿈. ALICE와 비교: 다중도 중심도 의존 ±7 %, v₂는 η/s ≈ 0.15, v₃는 ≈ 0.18 (하나로 못 맞춤 → 초기 조건), K/π·p/π 16 % 높음; free streaming·SMASH 재산란 변형 추가 |
 
+Pb–Pb 측정 비교: [`docs/modules/pbpb_data_comparison.md`](docs/modules/pbpb_data_comparison.md) ·
+재현성: [`docs/reproducibility.md`](docs/reproducibility.md) ·
 자세한 로드맵: [`docs/roadmap.md`](docs/roadmap.md) ·
 보완 사항과 바로 다음 할 일: [`docs/next_steps.md`](docs/next_steps.md)
 
