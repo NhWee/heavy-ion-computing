@@ -1,0 +1,14 @@
+# Python stack for a cloud / CI session without conda (Python 3.11-3.13).
+# PYTHIA is pinned to 8.312 = the WSL2 conda version behind the committed
+# PYTHIA results.  Module 5 (LHAGrid1/EPS09 from Python) needs the 8.318
+# wheel in a separate venv instead -- see docs/reproducibility.md.
+numpy>=1.26
+scipy>=1.11
+matplotlib>=3.8
+pyyaml
+uproot>=5.3
+awkward>=2.6
+fastjet
+iminuit
+pytest
+pythia8mc==8.312.1

@@ -1,0 +1,143 @@
+{
+ "verified": true,
+ "_status": "fetched by scripts/fetch_hepdata_records.py; the HEPData record's arXiv number was checked against the registry; title and journal are copied from INSPIRE",
+ "experiment": "ATLAS",
+ "title": "Measurements of the suppression and correlations of dijets in Pb+Pb collisions at <math><mrow><msqrt><msub><mi>s</mi><mrow><mi>N</mi><mi>N</mi></mrow></msub></msqrt><mo>=</mo><mn>5.02</mn></mrow></math> TeV",
+ "arxiv": "2205.00682",
+ "inspire_id": "2075431",
+ "journal": "Phys. Rev. C 107 (2023) 054908",
+ "doi_paper": "10.1103/PhysRevC.107.054908",
+ "hepdata": {
+  "record": "ins2075431",
+  "version": 1,
+  "record_url": "https://www.hepdata.net/record/ins2075431",
+  "archive_url": "https://www.hepdata.net/download/submission/ins2075431/1/yaml"
+ },
+ "use": "dijet x_J distributions, pp and Pb-Pb 0-80 %, R = 0.4 (self-normalised tables)",
+ "used_by": [
+  "m09"
+ ],
+ "downloaded_utc": "2026-12-06T16:07:57Z",
+ "archive_sha256": "bec8c3586076be6da74c2fea87ee791745d4b8c4eafb8ba0fd1c3d3507a4014e",
+ "payload_dir": "data/raw/hepdata/ins2075431",
+ "tables_sha256": {
+  "pbpb_abs_norm_cent0.yaml": "712a2648173f974fc084b6e1206d902e61911a31b183d3d1ed4165a3b612862e",
+  "pbpb_abs_norm_cent1.yaml": "147690030511ee59d691c1a571832e5335705a102efbee0b534dd76ef2a8659f",
+  "pbpb_abs_norm_cent2.yaml": "018b4391a838983f02467425860db4a94ded459c083116c7432027b4f34a3e50",
+  "pbpb_abs_norm_cent3.yaml": "97aed54296c14063cb9badd2336dd98da293563c93a60e2b9785cfb8b87fb2c4",
+  "pbpb_abs_norm_cent4.yaml": "48562b81ebe57c00a3b8373f28a62932061df67cabc6267e2196fa4a99a2cf74",
+  "pbpb_leading_raa0.yaml": "cc9192320c2c6aafde5f20a7cae986a0e6a8ef547a2a909bd07f95b9cb8c8f0e",
+  "pbpb_leading_raa1.yaml": "17ab5d6c066fa57d92adb0519ff9cc2e856236ffe0bcb1e36e5af8b58587ec6f",
+  "pbpb_leading_raa2.yaml": "fc25db8f229287da07cccb03cb9a4d15c34c051c840c7e70930f85dd5ef877f4",
+  "pbpb_leading_raa3.yaml": "3cf17977c4dc10ae9775a5b2622db70f8f8bde3c70e835eee535304aefeabe11",
+  "pbpb_leading_raa4.yaml": "6c2f57f46f4fa2842655fb3e7241a11cecf85f64eaac3b12932d182ad54c7de7",
+  "pbpb_self_norm_cent0.yaml": "6a2d8ab49a09f5d1aa8b65909cb37f9e815f6ac7d65202ad72024533a039ae8b",
+  "pbpb_self_norm_cent1.yaml": "e471ed15fc32c852b813fb2e934f2ff37190d49579ae9c2761074d19b1a8ac84",
+  "pbpb_self_norm_cent2.yaml": "df0abac09e1793ffd01f4fced7d4de431d1466a09ba5394bfd4b57a12ba9ed4b",
+  "pbpb_self_norm_cent3.yaml": "f74590527877d1eb583649560229fca1d2c06e926d371d7f9f23d1745b31277c",
+  "pbpb_self_norm_cent4.yaml": "070fdd01d4b5bddb1d0d5c3415d07255826ca393b7df05ce7eb920ab0a70ac44",
+  "pbpb_subleading_raa0.yaml": "92fbb13a196ecd05037fd1031863e8e751cecd7e35f90e07647fadba4a1b33e1",
+  "pbpb_subleading_raa1.yaml": "b88ac26ce8a2209dff0915415252654757ad0d6736f40c96e6b86d759cbf05f0",
+  "pbpb_subleading_raa2.yaml": "f2db8eaee523955cde1dc22ec569f0a093e2f86330b7517279e4cc53a6853180",
+  "pbpb_subleading_raa3.yaml": "fb0579c583b61582dc973d913d325d3f4cc848ff601b449a6d775b2fc93e9832",
+  "pbpb_subleading_raa4.yaml": "73882936c709aba132de23d810aa496cb4c22786bffcbed1afd95b21a368bfbe",
+  "pp_abs_norm.yaml": "95267be84184c6ae1fc767624a42484e20393ee98603ff668749873deaeaf2e2",
+  "pp_self_norm.yaml": "bad27cc3d6d3b1117ade0206100d4daed0bf99273a4dfa1701d44683539dbec2",
+  "raa_ratio.yaml": "aefe62d53d94fc113c7ef08c224db361cda93a8a051cec6a4ae2f4e936541bcf",
+  "submission.yaml": "4d591d836fe624a913f6788313d0b9a4d3629cc28724906e72c709dd48b9180f"
+ },
+ "tables": {
+  "pbpb_abs_norm_cent0.yaml": {
+   "name": "PbPb abs norm cent0",
+   "description": "absolutely normalized dijet yields scaled by 1/<TAA> in 0-10% central PbPb collisions"
+  },
+  "pbpb_abs_norm_cent1.yaml": {
+   "name": "PbPb abs norm cent1",
+   "description": "absolutely normalized dijet yields scaled by 1/<TAA> in 10-20% central PbPb collisions"
+  },
+  "pbpb_abs_norm_cent2.yaml": {
+   "name": "PbPb abs norm cent2",
+   "description": "absolutely normalized dijet yields scaled by 1/<TAA> in 20-40% central PbPb collisions"
+  },
+  "pbpb_abs_norm_cent3.yaml": {
+   "name": "PbPb abs norm cent3",
+   "description": "absolutely normalized dijet yields scaled by 1/<TAA> in 40-60% central PbPb collisions"
+  },
+  "pbpb_abs_norm_cent4.yaml": {
+   "name": "PbPb abs norm cent4",
+   "description": "absolutely normalized dijet yields scaled by 1/<TAA> in 60-80% central PbPb collisions"
+  },
+  "pbpb_leading_raa0.yaml": {
+   "name": "PbPb leading RAA0",
+   "description": "leading jet RAA^pair in 0-10% central PbPb collisions"
+  },
+  "pbpb_leading_raa1.yaml": {
+   "name": "PbPb leading RAA1",
+   "description": "leading jet RAA^pair in 10-20% central PbPb collisions"
+  },
+  "pbpb_leading_raa2.yaml": {
+   "name": "PbPb leading RAA2",
+   "description": "leading jet RAA^pair in 20-40% central PbPb collisions"
+  },
+  "pbpb_leading_raa3.yaml": {
+   "name": "PbPb leading RAA3",
+   "description": "leading jet RAA^pair in 40-60% central PbPb collisions"
+  },
+  "pbpb_leading_raa4.yaml": {
+   "name": "PbPb leading RAA4",
+   "description": "leading jet RAA^pair in 60-80% central PbPb collisions"
+  },
+  "pbpb_self_norm_cent0.yaml": {
+   "name": "PbPb self norm cent0",
+   "description": "self normalized dijet distributions in 0-10% central PbPb collisions"
+  },
+  "pbpb_self_norm_cent1.yaml": {
+   "name": "PbPb self norm cent1",
+   "description": "self normalized dijet distributions in 10-20% central PbPb collisions"
+  },
+  "pbpb_self_norm_cent2.yaml": {
+   "name": "PbPb self norm cent2",
+   "description": "self normalized dijet distributions in 20-40% central PbPb collisions"
+  },
+  "pbpb_self_norm_cent3.yaml": {
+   "name": "PbPb self norm cent3",
+   "description": "self normalized dijet distributions in 40-60% central PbPb collisions"
+  },
+  "pbpb_self_norm_cent4.yaml": {
+   "name": "PbPb self norm cent4",
+   "description": "self normalized dijet distributions in 60-80% central PbPb collisions"
+  },
+  "pbpb_subleading_raa0.yaml": {
+   "name": "PbPb subleading RAA0",
+   "description": "subleading jet RAA^pair in 0-10% central PbPb collisions"
+  },
+  "pbpb_subleading_raa1.yaml": {
+   "name": "PbPb subleading RAA1",
+   "description": "subleading jet RAA^pair in 10-20% central PbPb collisions"
+  },
+  "pbpb_subleading_raa2.yaml": {
+   "name": "PbPb subleading RAA2",
+   "description": "subleading jet RAA^pair in 20-40% central PbPb collisions"
+  },
+  "pbpb_subleading_raa3.yaml": {
+   "name": "PbPb subleading RAA3",
+   "description": "subleading jet RAA^pair in 40-60% central PbPb collisions"
+  },
+  "pbpb_subleading_raa4.yaml": {
+   "name": "PbPb subleading RAA4",
+   "description": "subleading jet RAA^pair in 60-80% central PbPb collisions"
+  },
+  "pp_abs_norm.yaml": {
+   "name": "pp abs norm",
+   "description": "absolutely normalized dijet cross sections from pp collisions"
+  },
+  "pp_self_norm.yaml": {
+   "name": "pp self norm",
+   "description": "self normalized dijets from pp collisions"
+  },
+  "raa_ratio.yaml": {
+   "name": "raa_ratio",
+   "description": "ratio of subleading jet RAA^pair to leading jet RAA^pair in PbPb collisions"
+  }
+ }
+}

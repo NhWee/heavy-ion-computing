@@ -26,7 +26,11 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install "numpy>=1.26" "scipy>=1.11" "matplotlib>=3.8" \
-            pyyaml "uproot>=5.3" "awkward>=2.6" pyhepmc fastjet pythia8mc pytest
+            pyyaml "uproot>=5.3" "awkward>=2.6" pyhepmc fastjet "pythia8mc==8.312.1" pytest
+          # PYTHIA 8.312 = the WSL2 conda version that produced the committed
+          # PYTHIA results (docs/reproducibility.md).  Its wheel has no Python
+          # constructor for LHAGrid1, so the Module 5 tests skip here and run
+          # in the pdf-arm job below.
       - name: Unit + pipeline tests
         run: python -m pytest -q
       - name: Full reproduction (uproot arm)
@@ -57,3 +61,36 @@ jobs:
           walk(new, old)
           print("committed results reproduced")
           EOF
+
+  pdf-arm:
+    # Module 5 needs PYTHIA's LHAGrid1/EPS09 from Python: only the 8.318 wheel
+    # has the constructor (8.312-8.317 do not; troubleshooting #32).
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: python -m pip install "numpy>=1.26" "scipy>=1.11" pyyaml pytest "pythia8mc==8.318.3"
+      - run: python -m pytest -q tests/test_m05_pdfs.py
+
+  hydro-smoke:
+    # Module 10: build MUSIC + iSS at the pinned commits and run one coarse
+    # event (b = 9 fm, 0.4 fm grid, 100 oversamples), checking that the chain
+    # runs, every hadron PID is known, <pT> is mass ordered and v2 > 0.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: sudo apt-get update && sudo apt-get install -y libgsl-dev zlib1g-dev cmake g++
+      - run: python -m pip install "numpy>=1.26" pyyaml pytest
+      - run: bash scripts/m10_build_hydro.sh
+      - run: python -m pytest -q tests/test_m10_hydro.py
+      - run: python analysis/m10_hydro.py smoke --threads 2
+

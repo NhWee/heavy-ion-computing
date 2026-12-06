@@ -69,6 +69,10 @@ logged() {
     fi
 }
 
+# Versions that have changed results before (docs/reproducibility.md), recorded
+# with every run; commit this file together with the results it produced.
+$PY scripts/env_fingerprint.py -o results/tables/env_fingerprint.json > /dev/null || true
+
 ALL="nominal compare variations sensitivity scan stringpt m03 m04 m05 m06"
 STAGES="${*:-$ALL}"
 want() { [[ " $STAGES " == *" $1 "* ]]; }
@@ -191,15 +195,24 @@ if want m04; then
 fi
 if want m05; then
     echo "### Module 5: proton and nuclear PDFs"
-    # The PDF classes come from pythia8mc, which lives in its own venv so that
-    # it cannot overwrite the conda PYTHIA data (#22, #24).  Create it once:
-    #   python -m venv --system-site-packages .venv-pdf && .venv-pdf/bin/pip install pythia8mc
+    # The PDF classes come from pythia8mc 8.318 (8.312-8.317 have no Python
+    # constructor for LHAGrid1, #32), in its own venv so that it cannot
+    # overwrite the conda PYTHIA data (#22, #24).  Create it once:
+    #   python -m venv --system-site-packages .venv-pdf && .venv-pdf/bin/pip install 'pythia8mc==8.318.3'
     PDFPY=$PY
     [[ -x .venv-pdf/bin/python ]] && PDFPY=.venv-pdf/bin/python
     if ! "$PDFPY" -c "import sys; sys.path.insert(0, 'src'); from hicpy.pdfs import pythia_module; pythia_module()" 2>/dev/null; then
-        echo "no PYTHIA module with PDF classes for '$PDFPY' -- create the PDF venv once:"
-        echo "    python -m venv --system-site-packages .venv-pdf && .venv-pdf/bin/pip install pythia8mc"
+        echo "no PYTHIA module with usable PDF classes for '$PDFPY' -- (re)create the PDF venv:"
+        echo "    python -m venv --system-site-packages .venv-pdf && .venv-pdf/bin/pip install 'pythia8mc==8.318.3'"
         exit 1
+    fi
+    # EPPS21 (NLO) through LHAPDF (conda-forge lhapdf in hic): fetch the two
+    # sets once; without them the analysis prints "[5] EPPS21 skipped".
+    if command -v lhapdf >/dev/null 2>&1; then
+        for set in EPPS21nlo_CT18Anlo_Pb208 CT18ANLO; do
+            lhapdf list --installed 2>/dev/null | grep -qx "$set" || lhapdf install "$set" \
+                || echo "    lhapdf install $set failed (check the name: lhapdf list | grep -i epps21)"
+        done
     fi
     $PDFPY analysis/m05_pdfs.py
 fi

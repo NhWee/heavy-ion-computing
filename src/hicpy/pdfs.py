@@ -45,14 +45,31 @@ def pythia_module():
     pythia8mc is tried FIRST, so the conda library is not loaded into the
     same process as the PyPI one only to be rejected.
     """
+    why = []
     for name in ("pythia8mc", "pythia8"):
         try:
             mod = __import__(name)
         except ImportError:
             continue
-        if hasattr(mod, "LHAGrid1") and hasattr(mod, "EPS09"):
-            return mod
-    raise ImportError("no PYTHIA Python module with LHAGrid1/EPS09; run `pip install pythia8mc`")
+        if not (hasattr(mod, "LHAGrid1") and hasattr(mod, "EPS09")):
+            why.append(f"{name}: no LHAGrid1/EPS09")
+            continue
+        # The class can be present WITHOUT a usable constructor: pythia8mc
+        # 8.312.x exports LHAGrid1 but `LHAGrid1(...)` raises "No constructor
+        # defined" (troubleshooting #32).  Probe it on a grid that is not there:
+        # a usable binding fails later (missing file), an unusable one at once.
+        try:
+            mod.LHAGrid1(2212, "no-such-grid.dat", "/nonexistent")
+        except TypeError as exc:
+            if "constructor" in str(exc):
+                why.append(f"{name}: LHAGrid1 has no Python constructor in this version")
+                continue
+        except Exception:                                   # noqa: BLE001 -- any other error means it exists
+            pass
+        return mod
+    raise ImportError("no PYTHIA Python module with usable LHAGrid1/EPS09 (" + "; ".join(why or ["none installed"])
+                      + "); use pythia8mc 8.318 (8.312-8.317 lack the constructor) in a venv, e.g. "
+                      "python -m venv --system-site-packages .venv-pdf && .venv-pdf/bin/pip install 'pythia8mc==8.318.3'")
 
 
 def pdfdata_path() -> str:
@@ -117,10 +134,63 @@ class NuclearRatio:
         return r0, 0.5 * np.sqrt(d2)
 
 
+class EPPS21Ratio:
+    """EPPS21 NLO nuclear modification for Pb-208 through LHAPDF.
+
+    EPPS21 (Eskola, Paakkinen, Paukkunen, Salgado, arXiv:2112.12462) is the
+    successor of EPS09, at NLO with LHC p-Pb data.  Its LHAPDF grid for a nucleus
+    has 107 members: 0 central (with the central CT18ANLO), 1-48 the 24 nuclear
+    eigenvector pairs, 49-106 the fits repeated with each of the 58 CT18ANLO
+    error sets (EPPS21 web page / paper).  The nuclear modification of the bound
+    proton is therefore
+        R_k = f_k^{p/Pb} / f^{p, CT18ANLO}_{j(k)},  j = 0 for k <= 48, j = k - 48 above,
+    and the two uncertainties (asymmetric Hessian over each set of pairs, at the
+    confidence level of the sets, 90 %) are added in quadrature as the paper
+    recommends.  Needs the `lhapdf` Python module (conda-forge lhapdf in the
+    WSL2 hic env) and the two sets installed, e.g.
+        lhapdf install EPPS21nlo_CT18Anlo_Pb208 CT18ANLO
+    Check the nuclear set's exact name with `lhapdf list | grep -i epps21`.
+    """
+    N_NUC, N_BASE = 48, 58
+
+    def __init__(self, nuclear_set: str = "EPPS21nlo_CT18Anlo_Pb208", proton_set: str = "CT18ANLO"):
+        import lhapdf                                   # noqa: PLC0415 -- optional dependency
+        lhapdf.setVerbosity(0)
+        self.names = (nuclear_set, proton_set)
+        self.nuc = lhapdf.mkPDFs(nuclear_set)
+        self.prot = lhapdf.mkPDFs(proton_set)
+        if len(self.nuc) != 1 + self.N_NUC + self.N_BASE or len(self.prot) != 1 + self.N_BASE:
+            raise RuntimeError(f"{nuclear_set} has {len(self.nuc)} members and {proton_set} {len(self.prot)}; "
+                               f"expected {1 + self.N_NUC + self.N_BASE} and {1 + self.N_BASE} (EPPS21 layout)")
+
+    def ratio_member(self, pid, x, q2, k):
+        x = np.atleast_1d(np.asarray(x, float))
+        j = 0 if k <= self.N_NUC else k - self.N_NUC
+        num = np.array([self.nuc[k].xfxQ2(int(pid), float(xi), float(q2)) for xi in x])
+        den = np.array([self.prot[j].xfxQ2(int(pid), float(xi), float(q2)) for xi in x])
+        return num / den
+
+    @staticmethod
+    def _hessian(r0, members):
+        up, dn = np.zeros_like(r0), np.zeros_like(r0)
+        for a, b in zip(members[0::2], members[1::2]):
+            up += np.maximum.reduce([a - r0, b - r0, np.zeros_like(r0)]) ** 2
+            dn += np.maximum.reduce([r0 - a, r0 - b, np.zeros_like(r0)]) ** 2
+        return np.sqrt(dn), np.sqrt(up)
+
+    def ratio_band(self, pid, x, q2):
+        """(R0, minus, plus): nuclear and baseline Hessian errors in quadrature."""
+        r = [self.ratio_member(pid, x, q2, k) for k in range(1 + self.N_NUC + self.N_BASE)]
+        r0 = r[0]
+        nm, npl = self._hessian(r0, r[1:1 + self.N_NUC])
+        bm, bpl = self._hessian(r0, r[1 + self.N_NUC:])
+        return r0, np.hypot(nm, bm), np.hypot(npl, bpl)
+
+
 def integrate_logx(f, x_min=1e-6, x_max=1.0, n=4000):
     """Integral of f(x) dx on a log grid (trapezoid in x)."""
     x = np.geomspace(x_min, x_max * (1 - 1e-9), n)
     return float(np.trapezoid(f(x), x))
 
 
-__all__ = ["ProtonPDF", "NuclearRatio", "pdfdata_path", "integrate_logx", "PROTON_SET", "PB208"]
+__all__ = ["ProtonPDF", "NuclearRatio", "EPPS21Ratio", "pdfdata_path", "integrate_logx", "PROTON_SET", "PB208"]

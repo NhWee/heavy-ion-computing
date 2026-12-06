@@ -129,7 +129,8 @@ def thickness(xy, gam, x):
     return (gx * gam) @ gy.T / (2 * np.pi * W_NUC ** 2)        # [ix, iy]
 
 
-def grid(dx=DX):
+def grid(dx=None):
+    dx = DX if dx is None else dx
     n = int(round(2 * X_MAX / dx)) + 1
     return np.linspace(-X_MAX, X_MAX, n)
 
@@ -324,8 +325,8 @@ def _jsonable(o):
 
 
 def run_event(job):
-    var, i, s_factor, n_samples, threads, keep = job
-    ev = glauber_event(i)
+    var, i, s_factor, n_samples, threads, keep, *opt = job
+    ev = glauber_event(i, b=opt[0] if opt else None)
     x = grid()
     s = entropy_profile(ev, x)
     e2, psi2 = eccentricity(s, x, 2); e3, psi3 = eccentricity(s, x, 3)
@@ -683,6 +684,34 @@ def cmd_analyze(a):
     print(f"\nfigures -> {FIG.relative_to(ROOT)}")
 
 
+def cmd_smoke(a):
+    """CI / installation check: one mid-central event (b = 9 fm) on a coarse
+    0.4 fm grid with 100 oversamples (fewer leave v2^2 inside its noise) -- about a minute.  Checks that MUSIC and
+    iSS run, that every hadron PID is known, and that dN/deta, <pT> and v2 are
+    physical.  Writes nothing under results/."""
+    global DX
+    DX = 0.4
+    t0 = time.time()
+    rec = run_event(("nominal", 7, a.s_factor, 100, a.threads, False, 9.0))
+    v2 = float(np.sqrt(max(rec["ref2_num"], 0) / rec["ref2_den"])) if rec["ref2_den"] > 0 else float("nan")
+    mpt = {k: rec["sumpt"][k] / max(rec["npt"][k], 1) for k in SPECIES}
+    print(f"[smoke] b = {rec['b']:.1f} fm, N_part {rec['npart']}, eps2 {rec['eps2']:.2f}: dN_ch/deta {rec['nch_eta05']:.1f}, "
+          f"<pT> pi/K/p {mpt['pi']:.2f}/{mpt['K']:.2f}/{mpt['p']:.2f}, v2 {v2:.3f}, unknown PIDs {rec['unknown_pid']}, "
+          f"MUSIC {rec['t_music_s']:.0f} s, iSS {rec['t_iss_s']:.0f} s, total {time.time() - t0:.0f} s")
+    problems = []
+    if not 20 < rec["nch_eta05"] < 2000:
+        problems.append(f"dN_ch/deta = {rec['nch_eta05']:.1f}")
+    if rec["unknown_pid"]:
+        problems.append(f"{rec['unknown_pid']} hadrons with an unknown PID")
+    if not (0.3 < mpt["pi"] < mpt["K"] < mpt["p"] < 2.5):
+        problems.append(f"<pT> not mass ordered: {mpt}")
+    if not 0.0 < v2 < 0.4:
+        problems.append(f"v2 = {v2}")
+    if problems:
+        sys.exit("[smoke] FAILED: " + "; ".join(problems))
+    print("[smoke] OK")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -699,8 +728,10 @@ def main():
     sub.choices["run"].add_argument("--per-class", type=int, default=20)
     sub.choices["run"].add_argument("--classes", nargs="*", default=None)
     sub.add_parser("analyze")
+    p = sub.add_parser("smoke"); p.add_argument("--threads", type=int, default=os.cpu_count())
+    p.add_argument("--s-factor", type=float, default=156.1)
     a = ap.parse_args()
-    {"scan": cmd_scan, "calibrate": cmd_calibrate, "run": cmd_run, "analyze": cmd_analyze}[a.cmd](a)
+    {"scan": cmd_scan, "calibrate": cmd_calibrate, "run": cmd_run, "analyze": cmd_analyze, "smoke": cmd_smoke}[a.cmd](a)
 
 
 if __name__ == "__main__":

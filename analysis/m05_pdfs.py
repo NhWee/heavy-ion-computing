@@ -164,6 +164,39 @@ def main() -> int:
     print("[4] EPS09 R_g for Pb at Pb-Pb 5.02 TeV mid-rapidity: " + "; ".join(
         f"{m} (x = {v['x']:.1e}) {v['R_g']:.2f} ± {v['dR_g_90cl']:.2f}" for m, v in at.items()))
 
+    # ---------------------------------------------------------- 5. EPPS21 (NLO), if LHAPDF has it
+    try:
+        from hicpy.pdfs import EPPS21Ratio
+        ep = EPPS21Ratio()
+    except Exception as exc:                                         # noqa: BLE001 -- optional
+        print(f"[5] EPPS21 skipped ({type(exc).__name__}: {str(exc)[:120]}); "
+              "needs the lhapdf module and `lhapdf install EPPS21nlo_CT18Anlo_Pb208 CT18ANLO`")
+    else:
+        fig, ax = plt.subplots(figsize=(6.4, 4.4))
+        for q2, ls in ((10.0, "-"), (1e4, "--")):
+            r0, d = nr.ratio_band(21, xr, q2)
+            e0, em, ep_ = ep.ratio_band(21, xr, q2)
+            if ls == "-":
+                ax.fill_between(xr, r0 - d, r0 + d, color=OKABE_ITO[1], alpha=0.2, lw=0)
+                ax.fill_between(xr, e0 - em, e0 + ep_, color=OKABE_ITO[0], alpha=0.25, lw=0)
+            ax.plot(xr, r0, ls, color=OKABE_ITO[1], lw=2, label=f"EPS09 LO, $Q^2$ = {q2:g}")
+            ax.plot(xr, e0, ls, color=OKABE_ITO[0], lw=2, label=f"EPPS21 NLO, $Q^2$ = {q2:g}")
+            out.setdefault("epps21_curves", {})[f"gluon_Q2_{q2:g}"] = {
+                "x": xr.tolist(), "R": e0.tolist(), "minus_90cl": em.tolist(), "plus_90cl": ep_.tolist()}
+        ax.axhline(1, color="0.4", lw=1); ax.set_xscale("log"); ax.set_ylim(0.3, 1.7)
+        ax.set_xlabel("$x$"); ax.set_ylabel(r"$R_g^{\rm Pb}(x, Q^2)$"); ax.legend(fontsize=8)
+        ax.set_title(f"Pb-208 gluon: EPS09 vs EPPS21 ({ep.names[0]})", fontsize=10)
+        save_figure(fig, figdir / "m05_epps21_vs_eps09"); plt.close(fig)
+        at21 = {}
+        for m, (q2, _) in MARKERS.items():
+            xx = np.sqrt(q2) / rs
+            g0, gm, gp = ep.ratio_band(21, [xx], max(q2, 1.69))
+            at21[m] = {"x": float(xx), "Q2": q2, "R_g": float(g0[0]), "minus_90cl": float(gm[0]), "plus_90cl": float(gp[0])}
+        out["epps21_at_PbPb_5.02_midrapidity"] = at21
+        out["epps21_sets"] = list(ep.names)
+        print("[5] EPPS21 R_g for Pb at Pb-Pb 5.02 TeV mid-rapidity: " + "; ".join(
+            f"{m} (x = {v['x']:.1e}) {v['R_g']:.2f} -{v['minus_90cl']:.2f} +{v['plus_90cl']:.2f}" for m, v in at21.items()))
+
     (tabdir / "m05_pdfs_summary.json").write_text(json.dumps(out, indent=1))
     print(f"[out] {figdir}/m05_*.pdf|png, {tabdir / 'm05_pdfs_summary.json'}")
     return 0

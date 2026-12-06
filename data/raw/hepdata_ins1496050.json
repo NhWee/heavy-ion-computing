@@ -1,0 +1,108 @@
+{
+ "verified": true,
+ "_status": "fetched by scripts/fetch_hepdata_records.py; the HEPData record's arXiv number was checked against the registry; title and journal are copied from INSPIRE",
+ "experiment": "CMS",
+ "title": "Charged-particle nuclear modification factors in PbPb and pPb collisions at $ \\sqrt{s_{\\mathrm{N}\\;\\mathrm{N}}}=5.02 $ TeV",
+ "arxiv": "1611.01664",
+ "inspire_id": "1496050",
+ "journal": "JHEP 04 (2017) 039",
+ "doi_paper": "10.1007/JHEP04(2017)039",
+ "hepdata": {
+  "record": "ins1496050",
+  "version": 2,
+  "record_url": "https://www.hepdata.net/record/ins1496050",
+  "archive_url": "https://www.hepdata.net/download/submission/ins1496050/2/yaml"
+ },
+ "use": "charged-hadron R_AA(pT) in centrality classes (Tables 8-13)",
+ "used_by": [
+  "m09"
+ ],
+ "downloaded_utc": "2026-12-06T16:07:46Z",
+ "archive_sha256": "a77b12d9f38bf73c2a3d5f9e3c59d18fa660baa78c431ac6f9bbe44ae47c8acc",
+ "payload_dir": "data/raw/hepdata/ins1496050",
+ "tables_sha256": {
+  "data1.yaml": "e75fd874506d71ca29937100124b85b18099f2c3a347dfce42b0eab089694751",
+  "data10.yaml": "e9d86de9cb3c9237598344e42247089a522be6eb37629a7296955d24a8ce8382",
+  "data11.yaml": "e821c8bc93cbed003873acb9ae655783b75821a19e0665315b57b2389508b7a4",
+  "data12.yaml": "ebac53e8accb680f2030bf9f75082a66ac53c9d68e113ab7417da29010e02f33",
+  "data13.yaml": "3c28d1289dddc3da4430518349baa02cb36b3dadd9be609295522f755f56a816",
+  "data14.yaml": "ccab1e699c48b0340522902f1c2914099c754f89a5b88e27f493f1d05302789b",
+  "data15.yaml": "1cfb7fc53acf78e3c868710a4e556eedfa26114e3773fd660ec06ecc7a5d05b6",
+  "data16.yaml": "fb0fdf86a7036898af0c21eb867cf89fd60e8befccbbb91d764aba5a6bfa2e2a",
+  "data2.yaml": "83b84b35b85f45bd88f7d8898e63f1434a50ee67f2323c2a2729c4cd86f0c70f",
+  "data3.yaml": "9ecb94dbe65c168006e4adaeef8e6141343aced9039e65af197467905dafc375",
+  "data4.yaml": "a312130a808addfab1e38a33a79a395af735b92d59ab5246b819dad40f3342e8",
+  "data5.yaml": "6d75d107f2dc097b658c42bc9dd30afc7974cf298230eea1f670aeb0f5a3b96f",
+  "data6.yaml": "ff1e8e893e42780a736e6eab5f7b5729376fc0eab5b2133e060233526a4c6c1c",
+  "data7.yaml": "08b007e3fd47487f562bad2853ae3b9ac16f25f47f75d88e0ad94d0f52be0442",
+  "data8.yaml": "5b8c64b2ac4ad7a310f9c8a61582b5be22885d778b65e664853dc4aef6e58451",
+  "data9.yaml": "3b0259181756a3a25c06473d9f3ac391ab52a93763812bee5800740be51f6d8c",
+  "submission.yaml": "81944f13876354f011929762aee50efa8d3dcf7df7bc95e009c05ab7aa658e71"
+ },
+ "tables": {
+  "data1.yaml": {
+   "name": "Table 1",
+   "description": "Charged-particle per-event yields measured in 0-5% PbPb centrality class."
+  },
+  "data10.yaml": {
+   "name": "Table 10",
+   "description": "PbPb nuclear modification factor measured in 10-30% PbPb centrality class."
+  },
+  "data11.yaml": {
+   "name": "Table 11",
+   "description": "PbPb nuclear modification factor measured in 30-50% PbPb centrality class."
+  },
+  "data12.yaml": {
+   "name": "Table 12",
+   "description": "PbPb nuclear modification factor measured in 50-70% PbPb centrality class."
+  },
+  "data13.yaml": {
+   "name": "Table 13",
+   "description": "PbPb nuclear modification factor measured in 70-90% PbPb centrality class."
+  },
+  "data14.yaml": {
+   "name": "Table 14",
+   "description": "PbPb nuclear modification factor measured in 0-10% PbPb centrality class."
+  },
+  "data15.yaml": {
+   "name": "Table 15",
+   "description": "PbPb nuclear modification factor measured in 0-100% PbPb centrality class."
+  },
+  "data16.yaml": {
+   "name": "Table 16",
+   "description": "pPb nuclear modification factor."
+  },
+  "data2.yaml": {
+   "name": "Table 2",
+   "description": "Charged-particle per-event yields measured in 5-10% PbPb centrality class."
+  },
+  "data3.yaml": {
+   "name": "Table 3",
+   "description": "Charged-particle per-event yields measured in 10-30% PbPb centrality class."
+  },
+  "data4.yaml": {
+   "name": "Table 4",
+   "description": "Charged-particle per-event yields measured in 30-50% PbPb centrality class."
+  },
+  "data5.yaml": {
+   "name": "Table 5",
+   "description": "Charged-particle per-event yields measured in 50-70% PbPb centrality class."
+  },
+  "data6.yaml": {
+   "name": "Table 6",
+   "description": "Charged-particle per-event yields measured in 70-90% PbPb centrality class."
+  },
+  "data7.yaml": {
+   "name": "Table 7",
+   "description": "Charged-particle per-event yields measured in pp collisions. A factor of 70 mb is used to scale the pp spectrum from a differential cross section to a per-event yield for direct comparison to the PbPb spectra.  The lumi uncertainty is a 2.3% fully correlated uncertainty."
+  },
+  "data8.yaml": {
+   "name": "Table 8",
+   "description": "PbPb nuclear modification factor measured in 0-5% PbPb centrality class."
+  },
+  "data9.yaml": {
+   "name": "Table 9",
+   "description": "PbPb nuclear modification factor measured in 5-10% PbPb centrality class."
+  }
+ }
+}

@@ -1,0 +1,83 @@
+{
+ "verified": true,
+ "_status": "fetched by scripts/fetch_hepdata_records.py; the HEPData record's arXiv number was checked against the registry; title and journal are copied from INSPIRE",
+ "experiment": "ALICE",
+ "title": "Anisotropic flow of charged particles in Pb-Pb collisions at $\\sqrt{s_{\\rm NN}}=5.02$ TeV",
+ "arxiv": "1602.01119",
+ "inspire_id": "1419244",
+ "journal": "Phys.Rev.Lett. 116 (2016) 132302",
+ "doi_paper": "10.1103/PhysRevLett.116.132302",
+ "hepdata": {
+  "record": "ins1419244",
+  "version": 2,
+  "record_url": "https://www.hepdata.net/record/ins1419244",
+  "archive_url": "https://www.hepdata.net/download/submission/ins1419244/2/yaml"
+ },
+ "use": "charged-hadron v2{2}, v3{2} vs centrality (Tables 1-2) and vs pT (Tables 7-8)",
+ "used_by": [
+  "m10"
+ ],
+ "downloaded_utc": "2026-12-06T16:07:24Z",
+ "archive_sha256": "c49c805a3521125eb9ccd236b4383fd3fb96796f4c3da28e5cba9c4243e1bc8b",
+ "payload_dir": "data/raw/hepdata/ins1419244",
+ "tables_sha256": {
+  "Table1.yaml": "1f0e1ac414dcb4138b74b6192c6241a1d7701320ca1c87601a10f523aab2f68d",
+  "Table10.yaml": "fe9ebd3dc02596131928a98fdc9cbda4041af31165eb629ed60e8e0c80bb44c3",
+  "Table11.yaml": "7765503e687f57e9aad35f5bc35f8c4d2c69337736877ab5fb065708b1c838cc",
+  "Table2.yaml": "be130544d71680cc72b983a97d36cc56e792af3a1f2540a897f868a9a20c725a",
+  "Table3.yaml": "7481c52220c64d58ce221f37494835aa274eac67d81ff06a15e8acaf7dce9657",
+  "Table4.yaml": "d15c45cafae9d9c96686d21f3f909b83a164a7922ff1e7f0ac09d44048571f02",
+  "Table5.yaml": "72c2a50738d491da8543723dc1dcd51f24ac42ff655189acd5e980a08ac128bf",
+  "Table6.yaml": "1160aacbffecb5bf6c2b33a31df31e4f06aa353adc5243ed863dcca7a8b67ec1",
+  "Table7.yaml": "f2a0fee831964845fa369940b6a75cfc9912434307fa81491e647ad6a09f57c9",
+  "Table8.yaml": "646571cf8c879ec3a4340317a8bedc480057318defd85cfe5af7315bc062e807",
+  "Table9.yaml": "cdd552f083813e78e57ddc169331e0b5f1f974775bcf871e1f419d1521d0a900",
+  "submission.yaml": "50afdb8ac3aec359f7b1af2eaac4315c0bcfb2d42169e15c8cc791f3d2bebebd"
+ },
+ "tables": {
+  "Table1.yaml": {
+   "name": "Table 1",
+   "description": "Centrality dependence of $v_2$, with two- and multi-particle correlations, integrated over the $p_{\\rm T}$ range 0.2 < $p_{\\rm T}$ < 5.0 GeV/$c$, at $\\sqrt{s_{\\rm NN}}$ = 5.02 TeV."
+  },
+  "Table10.yaml": {
+   "name": "Table 10",
+   "description": "Ratio of $p_{\\rm T}$-differential $v_2${4} between $\\sqrt{s_{\\rm NN}}$ = 5.02 and 2.76 TeV, for centrality 20-30%."
+  },
+  "Table11.yaml": {
+   "name": "Table 11",
+   "description": "Fully $p_{\\rm T}$-integrated $v_2${4} at $\\sqrt{s_{\\rm NN}}$ = 2.76 and 5.02 TeV, for centrality 20-30%."
+  },
+  "Table2.yaml": {
+   "name": "Table 2",
+   "description": "Centrality dependence of $v_3$ and $v_4$, with two-particle correlations, integrated over the $p_{\\rm T}$ range 0.2 < $p_{\\rm T}$ < 5.0 GeV/c, at $\\sqrt{s_{\\rm NN}}$ = 5.02 TeV."
+  },
+  "Table3.yaml": {
+   "name": "Table 3",
+   "description": "Centrality dependence of $v_2$, with two- and multi-particle correlations, integrated over the $p_{\\rm T}$ range 0.2 < $p_{\\rm T}$ < 5.0 GeV/c, at $\\sqrt{s_{\\rm NN}}$ = 2.76 TeV."
+  },
+  "Table4.yaml": {
+   "name": "Table 4",
+   "description": "Centrality dependence of $v_3$ and $v_4$, with two-particle correlations, integrated over the $p_{\\rm T}$ range 0.2 < $p_{\\rm T}$ < 5.0 GeV/c, at $\\sqrt{s_{\\rm NN}}$ = 2.76 TeV."
+  },
+  "Table5.yaml": {
+   "name": "Table 5",
+   "description": "Ratio of $p_{\\rm T}$-integrated $v_2$ between $\\sqrt{s_{\\rm NN}}$ = 5.02 and 2.76 TeV."
+  },
+  "Table6.yaml": {
+   "name": "Table 6",
+   "description": "Ratio of $p_{\\rm T}$-integrated $v_3$ and $v_4$ between $\\sqrt{s_{\\rm NN}}$ = 5.02 and 2.76 TeV."
+  },
+  "Table7.yaml": {
+   "name": "Table 7",
+   "description": "$p_{\\rm T}$ dependence of $v_2$, $v_3$ and $v_4$ for centrality 0-5%."
+  },
+  "Table8.yaml": {
+   "name": "Table 8",
+   "description": "$p_{\\rm T}$ dependence of $v_2$, $v_3$ and $v_4$ for centrality 30-40%."
+  },
+  "Table9.yaml": {
+   "name": "Table 9",
+   "description": "$p_{\\rm T}$ dependence of $v_2${4} for centralities 10-20%, 20-30% and 30-40%."
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "verified": true,
+ "_status": "fetched by scripts/fetch_hepdata_records.py; the HEPData record's arXiv number was checked against the registry; title and journal are copied from INSPIRE",
+ "experiment": "ALICE",
+ "title": "Centrality Dependence of the Charged-Particle Multiplicity Density at Midrapidity in Pb-Pb Collisions at $\\sqrt{s_{\\rm NN}}$ = 5.02 TeV",
+ "arxiv": "1512.06104",
+ "inspire_id": "1410589",
+ "journal": "Phys.Rev.Lett. 116 (2016) 222302",
+ "doi_paper": "10.1103/PhysRevLett.116.222302",
+ "hepdata": {
+  "record": "ins1410589",
+  "version": 1,
+  "record_url": "https://www.hepdata.net/record/ins1410589",
+  "archive_url": "https://www.hepdata.net/download/submission/ins1410589/1/yaml"
+ },
+ "use": "dN_ch/deta (|eta|<0.5) and <N_part> vs centrality, Pb-Pb 5.02 TeV (Tables 1-3)",
+ "used_by": [
+  "m07",
+  "m10"
+ ],
+ "downloaded_utc": "2026-12-06T16:07:19Z",
+ "archive_sha256": "011d42451d7e98ebec0fe426e63b3f6c2014de5396e60add4f99c810f3c2d42e",
+ "payload_dir": "data/raw/hepdata/ins1410589",
+ "tables_sha256": {
+  "Table1.yaml": "f51630bb27cbc05646d0b82ea53573f0ac4fc8d773c123bcc559bba672bbdb2a",
+  "Table2.yaml": "010411a47938100cdf71aee37a86c5ec560e93af0c88766d57ee06c54e627255",
+  "Table3.yaml": "82390d15f36a0632da938ed01a88e878f7753f82b976894ea3d6fc782c6ed57f",
+  "submission.yaml": "9e5cbc5190ec87561f596ac45646700e6ca5e0ade58c24dfc978adfe208a71bb"
+ },
+ "tables": {
+  "Table1.yaml": {
+   "name": "Table 1",
+   "description": "The values of ${\\langle N_\\mathrm{part} \\rangle}$ obtained with the Glauber model are measured in $|\\eta|$ < 0.5 for eleven centrality classes. The statistical error contribution being negligible."
+  },
+  "Table2.yaml": {
+   "name": "Table 2",
+   "description": "The $\\mathrm{d}N_\\mathrm{ch}/\\mathrm{d}\\eta$  values measured in $|\\eta|$ < 0.5 for eleven centrality classes."
+  },
+  "Table3.yaml": {
+   "name": "Table 3",
+   "description": "The $\\frac{2}{\\langle N_\\mathrm{part} \\rangle}\\langle \\mathrm{d}N_\\mathrm{ch}/\\mathrm{d}\\eta \\rangle$ values measured in $|\\eta|$ < 0.5 for eleven centrality classes. The statistical error contribution being negligible."
+  }
+ }
+}

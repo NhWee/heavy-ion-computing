@@ -3,6 +3,7 @@
 
     python analysis/m09_dijet.py pp [--n-events 200000] [--workers N]   # PYTHIA pp 5.02 TeV, anti-kT R = 0.4
     python analysis/m09_dijet.py model                                  # quench, select, A_J; needs m09 model + glauber
+    python analysis/m09_dijet.py atlas                                  # x_J with the ATLAS selection vs ATLAS (HEPData)
 
 QUESTION
 --------
@@ -67,6 +68,12 @@ GEN, TAB, FIG = REPO / "data" / "generated", REPO / "results" / "tables" / "m09"
 CARD = REPO / "generators" / "pythia_hardqcd_5TeV.cmnd"
 N_JETS = 4
 SEL = {"pt1": 120.0, "pt2": 50.0, "dphi": 2 * np.pi / 3, "eta": 2.0}
+JET_RAP_MAX = 2.1          # stored jets: |y| < 2.1 (ATLAS); the CMS selection cuts |eta| < 2 itself
+# ATLAS, arXiv:2205.00682 (PRC 107 (2023) 054908): anti-kT R = 0.4, the two highest-pT jets with
+# |y| < 2.1, delta phi >= 7 pi / 8; x_J = pT2/pT1 reported in 0.32-1 per leading-jet pT bin (unfolded)
+ATLAS = {"rap": 2.1, "dphi": 7 * np.pi / 8, "xj_min": 0.32}
+ATLAS_GROUPS = {"0-10%": (0, 1), "10-20%": (2,), "20-40%": (3, 4), "40-60%": (5, 6), "60-80%": (7, 8)}
+ATLAS_PT1 = ((126.0, 141.0), (158.0, 178.0), (200.0, 224.0))
 GROUPS = {"0-10%": (0, 1), "10-30%": (2, 3), "30-50%": (4, 5), "50-80%": (6, 7, 8)}
 AJ_EDGES = np.linspace(0, 1, 21)
 F_OUT = (1.0, 0.5)
@@ -108,7 +115,7 @@ def _chunk(job):
         sel = [i for i in range(ev.size()) if ev[i].isFinal() and ev[i].idAbs() not in NEUTRINOS and abs(ev[i].eta()) < 3.0]
         parts = pseudojets([ev[i].px() for i in sel], [ev[i].py() for i in sel],
                            [ev[i].pz() for i in sel], [ev[i].e() for i in sel])
-        jets, cs = cluster(parts, "antikt", 0.4, 30.0, SEL["eta"])       # keep cs alive while jets are read
+        jets, cs = cluster(parts, "antikt", 0.4, 30.0, JET_RAP_MAX)      # keep cs alive while jets are read
         for k, j in enumerate(jets[:N_JETS]):
             out[n, k] = j.pt(), j.eta(), j.phi_std()
         n += 1
@@ -134,12 +141,25 @@ def make_pp(args) -> int:
 def select_aj(j):
     """j: (n, N_JETS, 3) jets after loss.  Re-order by pT, apply the CMS dijet
     selection; returns A_J of the selected events and their mask."""
+    j = j.copy()
+    j[:, :, 0] = np.where(np.abs(j[:, :, 1]) < SEL["eta"], j[:, :, 0], 0.0)     # CMS: |eta| < 2
     order = np.argsort(-j[:, :, 0], axis=1)
     js = np.take_along_axis(j, order[:, :, None], axis=1)
     pt1, pt2 = js[:, 0, 0], js[:, 1, 0]
     dphi = np.abs((js[:, 0, 2] - js[:, 1, 2] + np.pi) % (2 * np.pi) - np.pi)
     ok = (pt1 > SEL["pt1"]) & (pt2 > SEL["pt2"]) & (dphi > SEL["dphi"])
     return (pt1[ok] - pt2[ok]) / (pt1[ok] + pt2[ok]), ok
+
+
+def select_xj(j, pt1_range):
+    """ATLAS leading dijet: the two highest-pT jets (|y| < 2.1, already the
+    stored range), delta phi >= 7 pi/8, pT1 in pt1_range; returns x_J."""
+    order = np.argsort(-j[:, :, 0], axis=1)
+    js = np.take_along_axis(j, order[:, :, None], axis=1)
+    pt1, pt2 = js[:, 0, 0], js[:, 1, 0]
+    dphi = np.abs((js[:, 0, 2] - js[:, 1, 2] + np.pi) % (2 * np.pi) - np.pi)
+    ok = (pt1 >= pt1_range[0]) & (pt1 < pt1_range[1]) & (dphi >= ATLAS["dphi"]) & (pt2 > 0)
+    return pt2[ok] / pt1[ok]
 
 
 def model(args) -> int:
@@ -237,13 +257,170 @@ def model(args) -> int:
     return 0
 
 
+def _group_path_integrals(jets, cls, coll, wounded, members, rng):
+    """Path integrals I_zeta (zeta = 0, 1) of every stored jet, each pp event
+    placed at a random collision point of a random Glauber event of `members`."""
+    pool = np.nonzero(np.isin(cls, members))[0]
+    g_of = rng.choice(pool, size=len(jets))
+    I = np.zeros((len(jets), N_JETS, 2))
+    for g in np.unique(g_of):
+        ev = np.nonzero(g_of == g)[0]
+        c, wd = coll[g].astype(float), wounded[g].astype(float)
+        x0 = np.repeat(c[rng.integers(0, len(c), size=len(ev))], N_JETS, axis=0)
+        phi = jets[ev, :, 2].ravel()
+        for z in (0, 1):
+            I[ev, :, z] = path_integrals(x0, phi, wd, WIDTH, z).reshape(len(ev), N_JETS)
+    return I
+
+
+def _xj_hist(xj, edges):
+    """Normalised to unit integral over the x_J range of `edges` (as the data
+    below are, after the same renormalisation); also returns the stat error."""
+    n, _ = np.histogram(xj, edges)
+    w = np.diff(edges); tot = n.sum()
+    if tot == 0:
+        return np.full(len(w), np.nan), np.full(len(w), np.nan), 0
+    return n / tot / w, np.sqrt(np.maximum(n, 1)) / tot / w, int(tot)
+
+
+def _atlas_data(group, pt1):
+    """ATLAS self-normalised x_J of one leading-jet pT bin, renormalised to unit
+    integral over 0.32-1 (the pp table's overall scale differs from the Pb-Pb
+    tables', so only the shape is compared).  None if the record is absent."""
+    try:
+        from hicpy.hepdata import table, MissingData
+    except ImportError:
+        return None
+    k = list(ATLAS_GROUPS).index(group) if group != "pp" else None
+    fname = "pp_self_norm.yaml" if group == "pp" else f"pbpb_self_norm_cent{k}.yaml"
+    try:
+        t = table("ins2075431", fname)
+    except Exception:                                                    # MissingData or no table
+        return None
+    lab = f"{pt1[0]:g} - {pt1[1]:g} GeV"
+    col = next(c for c in t.columns if lab in c.header)
+    edges = np.r_[t.xlo, t.xhi[-1]]
+    norm = np.sum(col.y * np.diff(edges))
+    return {"edges": edges, "y": col.y / norm, "err": col.total / norm}
+
+
+def atlas(args) -> int:
+    """x_J = pT2/pT1 with the ATLAS selection, model vs ATLAS (if fetched)."""
+    from hicpy.style import apply_style, save_figure, OKABE_ITO, plt
+    jets = np.load(GEN / "m09_dijet_pp.npz")["jets"]
+    gz = np.load(GEN / "m09_glauber.npz", allow_pickle=True)
+    cls, coll, wounded = gz["cls"], gz["coll"], gz["wounded"]
+    mods = json.loads((TAB / "m09_model.json").read_text())["models"]
+    mods = {"no loss": {"kappa": 0.0, "zeta": 0, "beta": 0.0, "fluct": False}, **mods}
+    rng = np.random.default_rng(14)
+    real = jets[:, :, 0] > 0
+    x_jet = rng.exponential(1.0, size=jets.shape[:2])
+    default_edges = 10 ** np.linspace(-0.5, 0.0, 11)                     # ATLAS binning: 0.316 ... 1
+    res = {"selection": {"rap": ATLAS["rap"], "dphi": "7 pi / 8", "R": R_JET, "xj_range": [0.32, 1.0]},
+           "pt1_bins": [list(b) for b in ATLAS_PT1], "n_pp_events": int(len(jets)), "pp": {}, "groups": {},
+           "source": "ATLAS, arXiv:2205.00682, HEPData ins2075431 (self-normalised, unfolded; shape only)"}
+    for pt1 in ATLAS_PT1:
+        d = _atlas_data("pp", pt1)
+        edges = d["edges"] if d else default_edges
+        h, e, n = _xj_hist(select_xj(jets, pt1), edges)
+        key = f"{pt1[0]:g}-{pt1[1]:g}"
+        res["pp"][key] = {"edges": edges.tolist(), "model": h.tolist(), "model_err": e.tolist(), "n": n,
+                          "mean_xj": float(np.sum(h * np.diff(edges) * 0.5 * (edges[1:] + edges[:-1])))}
+        if d:
+            ok = np.isfinite(h)
+            res["pp"][key].update(data=d["y"].tolist(), data_err=d["err"].tolist(),
+                                  chi2=float(np.sum((h - d["y"])[ok] ** 2 / (d["err"][ok] ** 2 + e[ok] ** 2))), ndf=int(ok.sum()),
+                                  data_mean_xj=float(np.sum(d["y"] * np.diff(edges) * 0.5 * (edges[1:] + edges[:-1]))))
+        print(f"[pp] pT1 {key}: {n} dijets, <x_J> PYTHIA {res['pp'][key]['mean_xj']:.3f}"
+              + (f", ATLAS {res['pp'][key]['data_mean_xj']:.3f}, chi2/ndf {res['pp'][key]['chi2']:.1f}/{res['pp'][key]['ndf']}" if d else ""))
+    for gname, members in ATLAS_GROUPS.items():
+        I = _group_path_integrals(jets, cls, coll, wounded, members, rng)
+        res["groups"][gname] = {}
+        for mname, m in mods.items():
+            for f in (F_OUT if mname != "no loss" else (1.0,)):
+                pt = jets[:, :, 0]
+                de = f * m["kappa"] * I[:, :, m["zeta"]] * (np.clip(pt, 1e-3, None) / 10.0) ** m["beta"]
+                if m.get("fluct"):
+                    de = de * x_jet
+                q = jets.copy(); q[:, :, 0] = np.where(real, np.clip(pt - de, 0, None), 0.0)
+                mk = f"{mname}, f={f:g}"
+                res["groups"][gname][mk] = {}
+                for pt1 in ATLAS_PT1:
+                    d = _atlas_data(gname, pt1)
+                    key = f"{pt1[0]:g}-{pt1[1]:g}"
+                    edges = np.array(res["pp"][key]["edges"])
+                    h, e, n = _xj_hist(select_xj(q, pt1), edges)
+                    r = {"model": h.tolist(), "model_err": e.tolist(), "n": n,
+                         "mean_xj": float(np.nansum(h * np.diff(edges) * 0.5 * (edges[1:] + edges[:-1])))}
+                    if d:
+                        ok = np.isfinite(h)
+                        r.update(data=d["y"].tolist(), data_err=d["err"].tolist(),
+                                 chi2=float(np.sum((h - d["y"])[ok] ** 2 / (d["err"][ok] ** 2 + e[ok] ** 2))),
+                                 ndf=int(ok.sum()),
+                                 data_mean_xj=float(np.sum(d["y"] * np.diff(edges) * 0.5 * (edges[1:] + edges[:-1]))))
+                    res["groups"][gname][mk][key] = r
+        k0 = f"{ATLAS_PT1[0][0]:g}-{ATLAS_PT1[0][1]:g}"
+        line = "  ".join(f"{mk.replace(', f=1', '')}: {v[k0]['mean_xj']:.3f}" for mk, v in res["groups"][gname].items()
+                         if mk.endswith("f=1"))
+        dm = res["groups"][gname]["no loss, f=1"][k0].get("data_mean_xj")
+        print(f"[{gname}] <x_J> (pT1 {k0}) " + (f"ATLAS {dm:.3f} | " if dm else "") + line)
+    # chi2 summed over groups and pT1 bins, per model
+    tot = {}
+    for g, mv in res["groups"].items():
+        for mk, bins in mv.items():
+            for key, r in bins.items():
+                if "chi2" in r:
+                    tot.setdefault(mk, [0.0, 0]); tot[mk][0] += r["chi2"]; tot[mk][1] += r["ndf"]
+    res["chi2_total"] = {k: {"chi2": v[0], "ndf": v[1]} for k, v in tot.items()}
+    if tot:
+        print("[chi2] x_J shape, all groups and pT1 bins:")
+        for k, v in sorted(tot.items(), key=lambda kv: kv[1][0]):
+            print(f"   {k:<24} {v[0]:7.1f}/{v[1]}")
+    TAB.mkdir(parents=True, exist_ok=True); FIG.mkdir(parents=True, exist_ok=True)
+    (TAB / "m09_dijet_atlas.json").write_text(json.dumps(res, indent=1))
+
+    apply_style()
+    base = [n for n in mods if n != "no loss" and not n.endswith("fluct")]
+    col = dict(zip(base, OKABE_ITO[:4]))
+    colr = lambda n: "0.45" if n == "no loss" else col[n.replace(", fluct", "")]       # noqa: E731
+    rows = ["pp", "0-10%", "20-40%", "60-80%"]
+    fig, axs = plt.subplots(len(rows), len(ATLAS_PT1), figsize=(14, 13), sharex=True)
+    for i, g in enumerate(rows):
+        for j, pt1 in enumerate(ATLAS_PT1):
+            ax = axs[i, j]; key = f"{pt1[0]:g}-{pt1[1]:g}"
+            edges = np.array(res["pp"][key]["edges"]); c = 0.5 * (edges[1:] + edges[:-1])
+            src = res["pp"][key] if g == "pp" else res["groups"][g]["no loss, f=1"][key]
+            if "data" in src:
+                ax.errorbar(c, src["data"], yerr=src["data_err"], fmt="ko", ms=4, label="ATLAS", zorder=5)
+            ax.step(edges, np.r_[res["pp"][key]["model"], res["pp"][key]["model"][-1]], where="post", color="k",
+                    lw=1.2, label="PYTHIA pp")
+            if g != "pp":
+                for mk, mv in res["groups"][g].items():
+                    if not mk.endswith("f=1") or mk.startswith("no loss"):
+                        continue
+                    name = mk.replace(", f=1", "")
+                    h = mv[key]["model"]
+                    ax.step(edges, np.r_[h, h[-1]], where="post", color=colr(name), lw=1.3,
+                            ls="--" if name.endswith("fluct") else "-", label=name if (i, j) == (1, 0) else None)
+            ax.set_title(f"{g}, $p_{{T,1}}$ {key} GeV", fontsize=11)
+            if i == len(rows) - 1:
+                ax.set_xlabel(r"$x_J = p_{T,2}/p_{T,1}$")
+            if j == 0:
+                ax.set_ylabel(r"$(1/N)\,dN/dx_J$ (0.32-1)")
+    axs[0, 0].legend(fontsize=8); axs[1, 0].legend(fontsize=7, ncol=2)
+    fig.tight_layout(); save_figure(fig, FIG / "m09_dijet_xj_atlas"); plt.close(fig)
+    print(f"[out] {TAB / 'm09_dijet_atlas.json'}, {FIG}/m09_dijet_xj_atlas.png")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("pp"); a.add_argument("--n-events", type=int, default=200000); a.add_argument("--workers", type=int)
     sub.add_parser("model")
+    sub.add_parser("atlas")
     args = ap.parse_args()
-    return {"pp": make_pp, "model": model}[args.cmd](args)
+    return {"pp": make_pp, "model": model, "atlas": atlas}[args.cmd](args)
 
 
 if __name__ == "__main__":

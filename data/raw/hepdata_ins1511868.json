@@ -1,0 +1,138 @@
+{
+ "verified": true,
+ "_status": "fetched by scripts/fetch_hepdata_records.py; the HEPData record's arXiv number was checked against the registry; title and journal are copied from INSPIRE",
+ "experiment": "CMS",
+ "title": "Azimuthal anisotropy of charged particles with transverse momentum up to 100 GeV/ c in PbPb collisions at $\\sqrt {s}_{{NN}}$=5.02 TeV",
+ "arxiv": "1702.00630",
+ "inspire_id": "1511868",
+ "journal": "Phys.Lett.B 776 (2018) 195",
+ "doi_paper": "10.1016/j.physletb.2017.11.041",
+ "hepdata": {
+  "record": "ins1511868",
+  "version": 1,
+  "record_url": "https://www.hepdata.net/record/ins1511868",
+  "archive_url": "https://www.hepdata.net/download/submission/ins1511868/1/yaml"
+ },
+ "use": "charged-hadron v2{SP}(pT) up to 100 GeV/c (Tables 1-7)",
+ "used_by": [
+  "m09"
+ ],
+ "downloaded_utc": "2026-12-06T16:07:50Z",
+ "archive_sha256": "38a3ec278c2492f797c28455da7d6a6277cdfbc024d9d3b7a10c8aa8bf4c483f",
+ "payload_dir": "data/raw/hepdata/ins1511868",
+ "tables_sha256": {
+  "data1.yaml": "50a111d3d06bdb5399ec90edd8990b08cec58efa35f9a8922c376cb0dcd4ce64",
+  "data10.yaml": "b12bd7d240a9d86eae7b90f6fbcaa04cc85db8ed2a74c9ed2926c80b4d23d3e4",
+  "data11.yaml": "893ae7e128ec06174e05accfc10c4e0a29f0cf27995ed7641867a33153c3dacc",
+  "data12.yaml": "1e138626d7c2ca54cafb1c6185b66172026b3d19f316fae6eef8794eb3308341",
+  "data13.yaml": "0db2f625fcbddbff0f574a52a68a57fa7b246d896310b2375f514ea2afaeab36",
+  "data14.yaml": "b92e38bf32bab07248793b7b73d5d6e1152f3bf5d956f463addd022102600d9a",
+  "data15.yaml": "335d0901ee9331985693df0133349ba1a9194174d21a88b0a5292fa6204eefd3",
+  "data16.yaml": "b69e2e80d354252667b9477421ca0d2e19dd3114dd1a8631b776388a01ae5ffb",
+  "data17.yaml": "7434304ebce7df6e409a1e2ad31c145a91b673ea31c5dbebe61ec2cc6cdeda72",
+  "data18.yaml": "383f62133fab25206f5263f7d07e5931bc318d4d94bc7d0d713829e4d8272a3e",
+  "data19.yaml": "5b69995ca6301650cd91076923d37a8b0e23420024d852f96e76657cd6ce0b41",
+  "data2.yaml": "076aaea24054e0fd9505457ada8cfc1490d597b0cd63222670c86e519068413a",
+  "data20.yaml": "3b0d7e97647c2da841dd81ba5ca6c2d2e16bcaeb3b74ce5146d8cccb1197c7e2",
+  "data21.yaml": "3e2cdefa61256c192b35aee0394548312d8d0e6a3b4995f59b2cd80aa2c14b21",
+  "data22.yaml": "001ff698a80fca1794cdc4cb289bf28350ac2b048ae143ac03dfd61591b704cf",
+  "data3.yaml": "2727ae3f7cd29f887865dbea312625a44e46a45fe27cc4d68c2af9da81370ff0",
+  "data4.yaml": "6541fd4aaded3246057604f38aee3397839888de4a19cce29d21e2cddda581f2",
+  "data5.yaml": "51ced8653bb43612ca48a1263cbad610ae0b03b1da2435bfb31d4f9fbd47ba50",
+  "data6.yaml": "8f97c4d05599eae82fb977b572f1ed25885882ffeca2e490ad58035ca6cb591b",
+  "data7.yaml": "1ea9f44ffdc463c4159efba1d57dacd1d5e4e6d38a42314da5a6a45e80803d42",
+  "data8.yaml": "9168fc2641a673200b33a84f6520bcfbc01509a3944be5d6911346efc095b739",
+  "data9.yaml": "5dabcf1d2b4d854ef31cafc14468d420a0942b4eb70c2ff22abbaf07b9c5e4f6",
+  "submission.yaml": "649ba274511169b8ec6d495875a7a7636b8eda4d42f3b6485460832fd36609ab"
+ },
+ "tables": {
+  "data1.yaml": {
+   "name": "Table 1",
+   "description": "The $v_{2}$ result from SP method as a function of $p_{T}$ in 0-5\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data10.yaml": {
+   "name": "Table 10",
+   "description": "The $v_{3}$ result from SP method as a function of $p_{T}$ in 10-20\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data11.yaml": {
+   "name": "Table 11",
+   "description": "The $v_{3}$ result from SP method as a function of $p_{T}$ in 20-30\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data12.yaml": {
+   "name": "Table 12",
+   "description": "The $v_{3}$ result from SP method as a function of $p_{T}$ in 30-40\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data13.yaml": {
+   "name": "Table 13",
+   "description": "The $v_{3}$ result from SP method as a function of $p_{T}$ in 40-50\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data14.yaml": {
+   "name": "Table 14",
+   "description": "The $v_{3}$ result from SP method as a function of $p_{T}$ in 50-60\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data15.yaml": {
+   "name": "Table 15",
+   "description": "The $v_{2}$ result from 4-, 6- and 8-particle cumulant methods as a function of $p_{T}$ in 5-10\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data16.yaml": {
+   "name": "Table 16",
+   "description": "The $v_{2}$ result from 4-, 6- and 8-particle cumulant methods as a function of $p_{T}$ in 10-20\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data17.yaml": {
+   "name": "Table 17",
+   "description": "The $v_{2}$ result from 4-, 6- and 8-particle cumulant methods as a function of $p_{T}$ in 20-30\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data18.yaml": {
+   "name": "Table 18",
+   "description": "The $v_{2}$ result from 4-, 6- and 8-particle cumulant methods as a function of $p_{T}$ in 30-40\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data19.yaml": {
+   "name": "Table 19",
+   "description": "The $v_{2}$ result from 4-, 6- and 8-particle cumulant methods as a function of $p_{T}$ in 40-50\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data2.yaml": {
+   "name": "Table 2",
+   "description": "The $v_{2}$ result from SP method as a function of $p_{T}$ in 5-10\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data20.yaml": {
+   "name": "Table 20",
+   "description": "The $v_{2}$ result from 4-, 6- and 8-particle cumulant methods as a function of $p_{T}$ in 50-60\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data21.yaml": {
+   "name": "Table 21",
+   "description": "The $v_{2}^{high}$ as a function of $v_{2}^{low}$ results from SP method in PbPb collisions at $sqrt{s_{NN}}$ = 5.02 TeV. Only statistical uncertainties are shown."
+  },
+  "data22.yaml": {
+   "name": "Table 22",
+   "description": "The $v_{2}^{high}$ as a function of $v_{2}^{low}$ results from 4-particle cumulant method in PbPb collisions at $sqrt{s_{NN}}$ = 5.02 TeV. Only statistical uncertainties are shown."
+  },
+  "data3.yaml": {
+   "name": "Table 3",
+   "description": "The $v_{2}$ result from SP method as a function of $p_{T}$ in 10-20\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data4.yaml": {
+   "name": "Table 4",
+   "description": "The $v_{2}$ result from SP method as a function of $p_{T}$ in 20-30\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data5.yaml": {
+   "name": "Table 5",
+   "description": "The $v_{2}$ result from SP method as a function of $p_{T}$ in 30-40\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data6.yaml": {
+   "name": "Table 6",
+   "description": "The $v_{2}$ result from SP method as a function of $p_{T}$ in 40-50\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data7.yaml": {
+   "name": "Table 7",
+   "description": "The $v_{2}$ result from SP method as a function of $p_{T}$ in 50-60\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data8.yaml": {
+   "name": "Table 8",
+   "description": "The $v_{3}$ result from SP method as a function of $p_{T}$ in 0-5\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  },
+  "data9.yaml": {
+   "name": "Table 9",
+   "description": "The $v_{3}$ result from SP method as a function of $p_{T}$ in 5-10\\% centrality bin of PbPb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV. Shaded boxes represent systematic uncertainties."
+  }
+ }
+}

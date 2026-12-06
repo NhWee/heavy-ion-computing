@@ -1,0 +1,113 @@
+{
+ "verified": true,
+ "_status": "fetched by scripts/fetch_hepdata_records.py; the HEPData record's arXiv number was checked against the registry; title and journal are copied from INSPIRE",
+ "experiment": "ALICE",
+ "title": "Production of charged pions, kaons, and (anti-)protons in Pb-Pb and inelastic $pp$ collisions at $\\sqrt {s_{NN}}$ = 5.02 TeV",
+ "arxiv": "1910.07678",
+ "inspire_id": "1759506",
+ "journal": "Phys.Rev.C 101 (2020) 044907",
+ "doi_paper": "10.1103/PhysRevC.101.044907",
+ "hepdata": {
+  "record": "ins1759506",
+  "version": 1,
+  "record_url": "https://www.hepdata.net/record/ins1759506",
+  "archive_url": "https://www.hepdata.net/download/submission/ins1759506/1/yaml"
+ },
+ "use": "pi/K/p pT spectra (Tables 1, 3, 5) and K/pi, p/pi vs centrality (Tables 11, 13)",
+ "used_by": [
+  "m10"
+ ],
+ "downloaded_utc": "2026-12-06T16:07:39Z",
+ "archive_sha256": "4f374aa67ba39fa43102a4548a1aad0da511fb9067eb3f0c1a4fe4e0d3073a15",
+ "payload_dir": "data/raw/hepdata/ins1759506",
+ "tables_sha256": {
+  "submission.yaml": "722c8d23ffc5c595af5f5680647800fd3123baa2f451ed420d0625d981d3be3e",
+  "table_1.yaml": "92708103fb1f7c095424aa34e5969451959856715fa7a88c1ff782b95f677d63",
+  "table_10.yaml": "cc359b8e82883c1b62cbec0a897577414589e44a3ac9276b6ea7accaf8d9c97f",
+  "table_11.yaml": "796587aa36a2600b246e4379eff10527a9438de23cf33774b56e1e3ab8ef1f16",
+  "table_12.yaml": "a5135d2ec3dec1cfe9afd026b93be28a7292a12fbed174e00536335550d3e74e",
+  "table_13.yaml": "9f4f02f8b9193d30a9e260cb2c67072a8a7210697b19a3b8da6a0909fd575cb6",
+  "table_14.yaml": "ca71b1c0959f32768156b8868d578af01469ccdfbe849898b8f6636c37e65b80",
+  "table_15.yaml": "074cf4c47e935c8f54097904d44df30dea4538c91b8f35b1fc6c45dc8be51d0c",
+  "table_16.yaml": "037f7c4766c183cf36f42d88661707801df73406a03f20c0a32c0d3683de9201",
+  "table_17.yaml": "804dba85ab032980640d715af138f9b3dfcbc8b6c8e9c2f02b872132236790cf",
+  "table_2.yaml": "2bbcdc0e1733b36fe5646e2491d5e98643a0f1e8590262104339efa3e68e485c",
+  "table_3.yaml": "b1d0fb6ac40ddbe17cc18293b535b8d6b9df4e57a2af2bc11ab2f7ea4374ca81",
+  "table_4.yaml": "9e87fa9e3f303b310dde177e08fb2ebf02a5dfe1abc1d934f74921e8e9181ae4",
+  "table_5.yaml": "72bf0ae0ce5b552315c8d7e5e570a870d945061e0f44db8042c47a2dc89d14ed",
+  "table_6.yaml": "fa9defe90b73e3debb1b8b71fdd59a5630577e02876b104e0449d1a5375c3349",
+  "table_7.yaml": "52127016f14df5046bc0b94613df00022230939122e32106d87cd59b9d92c922",
+  "table_8.yaml": "c6dd783d3064f287631eb2f46e1a796748b2540d1298171aa506112c699be144",
+  "table_9.yaml": "a30104e68074c835aa87c73900d22457749c81c9a2ddb3649de0928c9b43e8a6"
+ },
+ "tables": {
+  "table_1.yaml": {
+   "name": "Table 1",
+   "description": "$p_{T}$-distributions of pions ($\\pi^{+}+\\pi^{-}$) measured in Pb-Pb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV."
+  },
+  "table_10.yaml": {
+   "name": "Table 10",
+   "description": "$p_{T}$-distributions of protons ($p+pbar$)/pions ($\\pi^{+}+\\pi^{-}$) measured in pp collisions at $\\sqrt{s}$ = 5.02 TeV."
+  },
+  "table_11.yaml": {
+   "name": "Table 11",
+   "description": "Integrated yield ratios of kaons ($K^{+}+K^{-}$) to pions ($\\pi^{+}+\\pi^{-}$) measured in Pb-Pb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV."
+  },
+  "table_12.yaml": {
+   "name": "Table 12",
+   "description": "Integrated yield ratios of kaons ($K^{+}+K^{-}$) to pions ($\\pi^{+}+\\pi^{-}$) measured in pp collisions at $\\sqrt{s}$ = 5.02 TeV."
+  },
+  "table_13.yaml": {
+   "name": "Table 13",
+   "description": "Integrated yield ratios of protons ($p+pbar$) to pions ($\\pi^{+}+\\pi^{-}$) measured in Pb-Pb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV."
+  },
+  "table_14.yaml": {
+   "name": "Table 14",
+   "description": "Integrated yield ratios of protons ($p+pbar$) to pions ($\\pi^{+}+\\pi^{-}$) measured in pp collisions at $\\sqrt{s}$ = 5.02 TeV."
+  },
+  "table_15.yaml": {
+   "name": "Table 15",
+   "description": "$p_{T}$-dependent nuclear modification factor of pions ($\\pi^{+}+\\pi^{-}$) measured in Pb-Pb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV."
+  },
+  "table_16.yaml": {
+   "name": "Table 16",
+   "description": "$p_{T}$-dependent nuclear modification factor of kaons ($K^{+}+K^{-}$) measured in Pb-Pb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV."
+  },
+  "table_17.yaml": {
+   "name": "Table 17",
+   "description": "$p_{T}$-dependent nuclear modification factor of protons ($p+pbar$) measured in Pb-Pb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV."
+  },
+  "table_2.yaml": {
+   "name": "Table 2",
+   "description": "$p_{T}$-distributions of pions ($\\pi^{+}+\\pi^{-}$) measured in pp collisions at $\\sqrt{s}$ = 5.02 TeV."
+  },
+  "table_3.yaml": {
+   "name": "Table 3",
+   "description": "$p_{T}$-distributions of kaons ($K^{+}+K^{-}$) measured in Pb-Pb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV."
+  },
+  "table_4.yaml": {
+   "name": "Table 4",
+   "description": "$p_{T}$-distributions of kaons ($K^{+}+K^{-}$) measured in pp collisions at $\\sqrt{s}$ = 5.02 TeV."
+  },
+  "table_5.yaml": {
+   "name": "Table 5",
+   "description": "$p_{T}$-distributions of protons ($p+pbar$) measured in Pb-Pb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV."
+  },
+  "table_6.yaml": {
+   "name": "Table 6",
+   "description": "$p_{T}$-distributions of protons ($p+pbar$) measured in pp collisions at $\\sqrt{s}$ = 5.02 TeV."
+  },
+  "table_7.yaml": {
+   "name": "Table 7",
+   "description": "$p_{T}$-distributions of kaons ($K^{+}+K^{-}$)/pions ($\\pi^{+}+\\pi^{-}$) measured in Pb-Pb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV."
+  },
+  "table_8.yaml": {
+   "name": "Table 8",
+   "description": "$p_{T}$-distributions of kaons ($K^{+}+K^{-}$)/pions ($\\pi^{+}+\\pi^{-}$) measured in pp collisions at $\\sqrt{s}$ = 5.02 TeV."
+  },
+  "table_9.yaml": {
+   "name": "Table 9",
+   "description": "$p_{T}$-distributions of protons ($p+pbar$)/pions ($\\pi^{+}+\\pi^{-}$) measured in Pb-Pb collisions at $\\sqrt{s_{NN}}$ = 5.02 TeV."
+  }
+ }
+}
