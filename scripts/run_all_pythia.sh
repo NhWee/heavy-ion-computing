@@ -35,9 +35,16 @@
 #               v2 and dijet A_J; NOT in the default list; ~1.5 h on 16 cores
 #   m10         viscous hydrodynamics (Module 10): builds MUSIC + iSS into external/
 #               (scripts/m10_build_hydro.sh, pinned commits), Glauber centrality scan,
-#               s_factor calibration and event-by-event MUSIC runs for 4 variants
-#               (eta/s 0.12, 0, 0.20, +bulk); NOT in the default list; ~3 h on 16 cores;
-#               resume an interrupted run with M10_RESUME=1 (skips finished events)
+#               s_factor calibration and event-by-event MUSIC runs for 6 variants
+#               (eta/s 0.12, 0, 0.20, +bulk, free streaming, +SMASH afterburner); NOT in the
+#               default list; ~5 h on 16 cores; resume an interrupted run with M10_RESUME=1;
+#               only some variants: M10_VARIANTS="freestream smash" M10_RESUME=1
+#   m10q        energy loss in the MUSIC medium (Modules 9 x 10): MUSIC with T(tau,x,y)
+#               output for 20 events per class + the m09 pp sample; after m09 and m10
+#   data        HEPData Pb-Pb tables (7 records) -> analysis/pbpb_data_comparison.py and
+#               the ATLAS x_J comparison (m09_dijet.py atlas; after m09); minutes
+#   strange     strangeness vs multiplicity with QCD-based colour reconnection and
+#               close-packing (4 settings x 1M, PYTHIA pp 13 TeV); ~1 h on 16 cores
 #   identified  pi/K/p spectra vs ALICE (NOT in the default list: needs the HEPData
 #               ins1784041 tables, docs/howto/fetch_hepdata.md appendix; needs 'nominal'
 #               sample; generates one 20k tuned sample)
@@ -82,7 +89,7 @@ want() { [[ " $STAGES " == *" $1 "* ]]; }
 # matching if the PyPI wheel pythia8mc is pip-installed INTO the conda env: it
 # writes its own share/Pythia8/xmldoc over conda's (troubleshooting #24).
 need_gen=0
-for s in nominal variations scan stringpt m03 m04 identified origin mult ropescan m07 m09; do want "$s" && need_gen=1; done
+for s in nominal variations scan stringpt m03 m04 identified origin mult ropescan m07 m09 strange; do want "$s" && need_gen=1; done
 if [[ $need_gen == 1 ]]; then
     out=$("$PY" -c "
 try:
@@ -316,14 +323,51 @@ if want m10; then
     # a fresh run replaces the committed (cloud) events; M10_RESUME=1 continues an interrupted run
     if [[ "${M10_RESUME:-0}" != 1 ]]; then rm -f results/tables/m10/m10_events_*.jsonl results/tables/m10/m10_calibration.json; fi
     logged results/logs/m10_scan.log $PY analysis/m10_hydro.py scan --n 4000 --jobs "$NJ"; head -n 1 results/logs/m10_scan.log
-    for v in nominal ideal etas020 bulk; do
+    # SMASH (hadronic afterburner) only if it builds (needs Eigen3 and conda pythia8 8.312)
+    VARS="${M10_VARIANTS:-nominal ideal etas020 bulk freestream smash}"
+    if [[ " $VARS " == *" smash "* ]] && ! logged results/logs/m10_build_smash.log bash scripts/m10_build_smash.sh; then
+        echo "    SMASH not built -- skipping the smash variant (see results/logs/m10_build_smash.log)"; VARS=${VARS//smash/}
+    fi
+    for v in $VARS; do
         n=20; [[ $v == nominal ]] && n=30
-        logged results/logs/m10_calib_$v.log $PY analysis/m10_hydro.py calibrate --variant $v --n 16 --jobs "$NJ" --samples 40
+        ns=100; [[ $v == smash ]] && ns=20                       # SMASH costs ~4 s per oversample
+        start=""; [[ $v == freestream ]] && start="--start 31"; [[ $v == smash ]] && start="--start 156"
+        logged results/logs/m10_calib_$v.log $PY analysis/m10_hydro.py calibrate --variant $v --n 16 --jobs "$NJ" \
+            --samples $(( ns < 40 ? ns : 40 )) $start
         tail -n 1 results/logs/m10_calib_$v.log
-        logged results/logs/m10_run_$v.log $PY analysis/m10_hydro.py run --variant $v --per-class $n --jobs "$NJ" --samples 100
+        logged results/logs/m10_run_$v.log $PY analysis/m10_hydro.py run --variant $v --per-class $n --jobs "$NJ" --samples $ns
         tail -n 1 results/logs/m10_run_$v.log
     done
     logged results/logs/m10_analyze.log $PY analysis/m10_hydro.py analyze
     grep -E "^\[|^ +[0-9]|same initial|^ +(ideal|etas020|bulk) \(" results/logs/m10_analyze.log
+fi
+if want m10q; then
+    echo "### Modules 9 x 10: energy loss in the MUSIC medium (logs: results/logs/m10q_*.log)"
+    logged results/logs/m10q_media.log $PY analysis/m10_quench.py media --per-class 20 --jobs "$(nproc)"
+    logged results/logs/m10q_model.log $PY analysis/m10_quench.py model --n-use 1000000
+    grep -E "^\[" results/logs/m10q_model.log | tail -20
+fi
+if want data; then
+    echo "### Pb-Pb data comparison (logs: results/logs/data_*.log)"
+    logged results/logs/data_fetch.log $PY scripts/fetch_hepdata_records.py; tail -n 2 results/logs/data_fetch.log
+    logged results/logs/data_compare.log $PY analysis/pbpb_data_comparison.py; grep -E "^[A-F] |chi2|eta/s" results/logs/data_compare.log
+    if [[ -f data/generated/m09_dijet_pp.npz && -f data/generated/m09_glauber.npz ]]; then
+        logged results/logs/data_atlas_xj.log $PY analysis/m09_dijet.py atlas
+        grep -A8 "modification" results/logs/data_atlas_xj.log
+    fi
+fi
+if want strange; then
+    echo "### Module 2: strangeness vs multiplicity, CR and close-packing (logs: results/logs/strange_*.log)"
+    S="analysis/m02_multiplicity.py generate --n-events 1000000"
+    QCDCR=(--set "ColourReconnection:mode = 1" --set "MultipartonInteractions:pT0Ref = 2.15" --set "ColourReconnection:allowDoubleJunRem = off")
+    logged results/logs/strange_qcdcr.log $PY $S --tag _qcdcr --label "QCD-based CR (junctions)" "${QCDCR[@]}"
+    logged results/logs/strange_cp.log $PY $S --tag _closepack --label "close-packing" --set "ClosePacking:doClosePacking = on"
+    logged results/logs/strange_qcdcp.log $PY $S --tag _qcdcr_closepack --label "QCD CR + close-packing" "${QCDCR[@]}" \
+        --set "ClosePacking:doClosePacking = on"
+    logged results/logs/strange_ropeqcd.log $PY $S --tag _rope_r10_high_qcdcr --label "rope r0 1.0, highest + QCD CR" \
+        --set "Ropewalk:RopeHadronization = on" --set "Ropewalk:doShoving = off" --set "Ropewalk:doFlavour = on" \
+        --set "PartonVertex:setVertex = on" --set "Ropewalk:r0 = 1.0" --set "Ropewalk:alwaysHighest = on" "${QCDCR[@]}"
+    $PY analysis/m02_multiplicity.py compare --tags "" _rope_r10_high _qcdcr _closepack _qcdcr_closepack _rope_r10_high_qcdcr \
+        --out-tag _strange_scan
 fi
 echo "### done ($STAGES) -- review: git diff --stat results/"

@@ -35,10 +35,17 @@ from hicpy.hepdata import MissingData, provenance, table  # noqa: E402
 from hicpy.style import apply_style, save_figure  # noqa: E402
 
 TAB, FIG = ROOT / "results/tables/data", ROOT / "results/figures/data"
-M10_VARIANTS = ("nominal", "ideal", "etas020", "bulk")
+M10_ALL = ("nominal", "ideal", "etas020", "bulk", "freestream", "smash")
+M10_VARIANTS = tuple(v for v in M10_ALL if (ROOT / f"results/tables/m10/m10_{v}.json").exists())
 M10_LABEL = {"nominal": r"MUSIC $\eta/s$ = 0.12", "ideal": r"MUSIC $\eta/s$ = 0", "etas020": r"MUSIC $\eta/s$ = 0.20",
-             "bulk": r"MUSIC 0.12 + $\zeta/s(T)$"}
-M10_COLOR = {"ideal": "#0072B2", "nominal": "#D55E00", "etas020": "#009E73", "bulk": "#E69F00"}
+             "bulk": r"MUSIC 0.12 + $\zeta/s(T)$", "freestream": r"MUSIC 0.12, free streaming",
+             "smash": r"MUSIC 0.12 + SMASH"}
+M10_COLOR = {"ideal": "#0072B2", "nominal": "#D55E00", "etas020": "#009E73", "bulk": "#E69F00",
+             "freestream": "#CC79A7", "smash": "#56B4E9"}
+# energy-loss model results in the m09_model.json format: (label, file, figure stem)
+LOSS_SOURCES = [("M9, static Glauber medium", "results/tables/m09/m09_model.json", ""),
+                ("M10 events, MUSIC medium", "results/tables/m10/m10_quench_hydro.json", "_hydro_medium"),
+                ("M10 events, static Glauber medium", "results/tables/m10/m10_quench_static.json", "_static_m10events")]
 ETAS = {"ideal": 0.0, "nominal": 0.12, "etas020": 0.20}
 M9_COLOR = {"L, E^0": "#0072B2", "L^2, E^0": "#D55E00", "L, E^1/3": "#009E73", "L^2, E^1/3": "#CC79A7"}
 
@@ -208,7 +215,7 @@ def part_C(out, plt):
             ax.errorbar(t.x[sel], d.y[sel], yerr=d.total[sel], fmt="k" + mk, ms=5, mfc="k" if n == 2 else "none",
                         label=f"ALICE $v_{n}$")
             edges = np.r_[t.xlo[sel], t.xhi[sel][-1]]
-            for v in ("nominal", "etas020", "bulk"):
+            for v in [x for x in ("nominal", "etas020", "bulk", "smash", "freestream") if x in M10_VARIANTS]:
                 m, nev = m10_vnpt(v, cls, edges, n)
                 ax.plot(t.x[sel], m, "-" if n == 2 else ":", color=M10_COLOR[v], marker=mk, ms=3,
                         mfc=M10_COLOR[v] if n == 2 else "none", label=f"{M10_LABEL[v]}" if n == 2 else None)
@@ -247,9 +254,10 @@ def part_D(out, plt):
         ax.errorbar(xc, [dmap[c][0] for c in cs], yerr=[dmap[c][1] for c in cs], fmt="ko", ms=5, label="ALICE", zorder=5)
         res["ratios"][key] = {"data": {c: dmap[c] for c in cs}}
         for v in M10_VARIANTS:
-            r = [m10[v][c][f"dndy_{sp}"] / m10[v][c]["dndy_pi"] for c in cs]
-            ax.plot(xc, r, "-o", ms=4, color=M10_COLOR[v], label=M10_LABEL[v])
-            res["ratios"][key][v] = dict(zip(cs, r))
+            cv = [c for c in cs if c in m10[v]]
+            r = [m10[v][c][f"dndy_{sp}"] / m10[v][c]["dndy_pi"] for c in cv]
+            ax.plot([np.mean(cls_bounds(c)) for c in cv], r, "-o", ms=4, color=M10_COLOR[v], label=M10_LABEL[v])
+            res["ratios"][key][v] = dict(zip(cv, r))
         ang = [m07[c]["ratios"][key] for c in cs]
         ax.plot(xc, ang, "--s", ms=4, color="#555555", label="Angantyr (M7)")
         res["ratios"][key]["angantyr"] = dict(zip(cs, ang))
@@ -262,7 +270,8 @@ def part_D(out, plt):
     names = {"pi": r"$\pi^\pm$", "K": r"K$^\pm$", "p": r"p, $\bar{p}$"}
     for ax, (sp, tf) in zip(axs, (("pi", "table_1.yaml"), ("K", "table_3.yaml"), ("p", "table_5.yaml"))):
         t = table("ins1759506", tf)
-        res["meanpt_0.4_3"][sp] = {"data": {}, **{v: {} for v in ("nominal", "bulk")}}
+        mv_list = [x for x in ("nominal", "bulk", "smash", "freestream") if x in M10_VARIANTS]
+        res["meanpt_0.4_3"][sp] = {"data": {}, **{v: {} for v in mv_list}}
         dvals = []
         for c in classes:
             a, b = cls_bounds(c)
@@ -271,15 +280,19 @@ def part_D(out, plt):
             res["meanpt_0.4_3"][sp]["data"][c] = dvals[-1]
         xc = [np.mean(cls_bounds(c)) for c in classes]
         ax.plot(xc, dvals, "ko", ms=6, label="ALICE")
-        for v in ("nominal", "bulk"):
-            mv = [truncated_meanpt(pt_e[:-1], pt_e[1:], np.array(m10[v][c][f"spec_{sp}"])) for c in classes]
+        for v in mv_list:
+            cs_v = [c for c in classes if c in m10[v]]
+            mv = [truncated_meanpt(pt_e[:-1], pt_e[1:], np.array(m10[v][c][f"spec_{sp}"])) for c in cs_v]
+            xc = [np.mean(cls_bounds(c)) for c in cs_v]
             ax.plot(xc, mv, "-o", ms=4, color=M10_COLOR[v], label=M10_LABEL[v])
-            res["meanpt_0.4_3"][sp][v] = dict(zip(classes, mv))
+            res["meanpt_0.4_3"][sp][v] = dict(zip(cs_v, mv))
         ax.set_xlabel("centrality (%)"); ax.set_title(names[sp], fontsize=12)
         # 0-5 % spectra ratio model / data
         col = t.column(0, CENTRALITY="0.0-5.0")
         sel = (t.xlo >= 0.2) & (t.xhi <= 3.0)
-        for v in ("nominal", "bulk"):
+        for v in mv_list:
+            if "0-5%" not in m10[v]:
+                continue
             spec = np.array(m10[v]["0-5%"][f"spec_{sp}"])
             mvals = np.array([np.mean(spec[(pt_e[:-1] >= np.floor(lo * 10) / 10 - 1e-9) & (pt_e[1:] <= max(np.ceil(hi * 10) / 10, np.floor(lo * 10) / 10 + 0.1) + 1e-9)])
                               for lo, hi in zip(t.xlo[sel], t.xhi[sel])])
@@ -294,7 +307,7 @@ def part_D(out, plt):
         r = res["spectra_ratio_0-5"][sp]
         e = np.array(r["nominal"]["data_rel_err"])
         ax.fill_between(r["nominal"]["pt"], 1 - e, 1 + e, color="0.85", label="ALICE uncertainty")
-        for v in ("nominal", "bulk"):
+        for v in [x for x in r if x in M10_COLOR]:
             ax.plot(r[v]["pt"], r[v]["ratio"], "-", color=M10_COLOR[v], label=M10_LABEL[v])
         ax.axhline(1, color="k", lw=0.8); ax.set_xlabel(r"$p_{\rm T}$ (GeV/$c$)"); ax.set_title(f"{sp}, 0-5 %", fontsize=11)
         ax.set_ylim(0, 3)
@@ -304,100 +317,120 @@ def part_D(out, plt):
     print("\nD  identified hadrons (0-5 %):")
     for key in ("K/pi", "p/pi"):
         r = res["ratios"][key]
-        print(f"   {key}: ALICE {r['data']['0-5%'][0]:.3f}  nominal {r['nominal']['0-5%']:.3f}  bulk {r['bulk']['0-5%']:.3f}"
-              f"  Angantyr {r['angantyr']['0-5%']:.3f}")
+        print(f"   {key} 0-5 % / 50-60 %: ALICE {r['data']['0-5%'][0]:.3f} / {r['data']['50-60%'][0]:.3f}  "
+              + "  ".join(f"{v} {r[v].get('0-5%', np.nan):.3f} / {r[v].get('50-60%', np.nan):.3f}" for v in M10_VARIANTS)
+              + f"  Angantyr {r['angantyr']['0-5%']:.3f}")
     for sp in ("pi", "K", "p"):
         r = res["meanpt_0.4_3"][sp]
-        print(f"   <pT>(0.4-3) {sp:<2}: ALICE {r['data']['0-5%']:.3f}  nominal {r['nominal']['0-5%']:.3f}  bulk {r['bulk']['0-5%']:.3f}"
-              f"   | 50-60 %: ALICE {r['data']['50-60%']:.3f} nominal {r['nominal']['50-60%']:.3f} bulk {r['bulk']['50-60%']:.3f}")
+        print(f"   <pT>(0.4-3) {sp:<2} 0-5 % / 50-60 %: ALICE {r['data']['0-5%']:.3f} / {r['data']['50-60%']:.3f}  "
+              + "  ".join(f"{v} {r[v].get('0-5%', np.nan):.3f} / {r[v].get('50-60%', np.nan):.3f}" for v in r if v != "data"))
 
 
 # ===========================================================================
 def m9_merged(m9, ncoll, lo, hi, key):
-    """N_coll-weighted R_AA (or v2) of the model classes inside [lo, hi]."""
+    """N_coll-weighted R_AA (or v2) of the model classes inside [lo, hi];
+    None if the model's classes do not cover [lo, hi]."""
     idx = [i for i, c in enumerate(m9["classes"]) if cls_bounds(c)[0] >= lo and cls_bounds(c)[1] <= hi]
+    cover = sum(cls_bounds(m9["classes"][i])[1] - cls_bounds(m9["classes"][i])[0] for i in idx)
+    if not idx or abs(cover - (hi - lo)) > 1e-6:
+        return None, []
     w = np.array([ncoll[m9["classes"][i]] for i in idx])
     return {name: np.sum([w[k] * np.array(m[key][i]) for k, i in enumerate(idx)], axis=0) / w.sum()
             for name, m in m9["models"].items()}, [m9["classes"][i] for i in idx]
 
 
-def part_E(out, plt):
-    m9 = load("results/tables/m09/m09_model.json")
+def _ncoll():
     gl = load("results/tables/m06/m06_glauber_summary.json")["pbpb"]["centrality_b_order"]
     ncoll = {c["class"]: c["ncoll"] for c in gl}
     ncoll["0-5%"] = (1 * ncoll["0-1%"] + 3 * ncoll["1-4%"] + 1 * ncoll["4-5%"]) / 5
-    edges = np.array(m9["pt_edges"]); cen = np.sqrt(edges[1:] * edges[:-1])
+    return ncoll
+
+
+def _loss_sources():
+    return [(lab, load(f), stem) for lab, f, stem in LOSS_SOURCES if (ROOT / f).exists()]
+
+
+def part_E(out, plt):
+    ncoll = _ncoll()
     panels = (("0-5%", "data8.yaml"), ("5-10%", "data9.yaml"), ("10-30%", "data10.yaml"),
               ("30-50%", "data11.yaml"), ("50-70%", "data12.yaml"))
-    res = {"chi2": {}, "classes": {}}
-    fig, axs = plt.subplots(1, 5, figsize=(22, 4.4), sharey=True)
-    tot = {}
-    for ax, (cls, tf) in zip(axs, panels):
-        lo, hi = cls_bounds(cls)
-        t = table("ins1496050", tf); d = t.column(0)
-        sel = (t.x >= 5.0) & (t.x <= 100.0)
-        ax.errorbar(t.x[sel], d.y[sel], yerr=d.total[sel], fmt="ko", ms=3, label="CMS", zorder=5)
-        mod, used = m9_merged(m9, ncoll, lo, hi, "raa")
-        res["classes"][cls] = {"model_classes": used}
-        for name, r in mod.items():
-            m = m9["models"][name]
-            style = "--" if m["fluct"] else "-"
-            base = name.replace(", fluct", "")
-            interp = np.interp(np.log(t.x[sel]), np.log(cen), r)
-            x2, n = chi2(interp, np.zeros_like(interp), d.y[sel], d.total[sel])
-            res["chi2"].setdefault(name, {})[cls] = {"chi2": x2, "ndf": n}
-            tot.setdefault(name, [0.0, 0])
-            if cls != "0-5%":
-                tot[name][0] += x2; tot[name][1] += n
-            ax.step(edges, np.r_[r, r[-1]], where="post", ls=style, color=M9_COLOR[base], lw=1.4,
-                    label=name if cls == "0-5%" else None)
-        ax.set_xscale("log"); ax.set_title(cls, fontsize=11); ax.set_xlabel(r"$p_{\rm T}$ (GeV/$c$)")
-        ax.axhline(1, color="0.6", lw=0.8); ax.set_ylim(0, 1.2)
-    axs[0].set_ylabel(r"charged-hadron $R_{\rm AA}$"); axs[0].legend(fontsize=7, loc="upper left")
-    fig.tight_layout(); save_figure(fig, FIG / "data_raa"); plt.close(fig)
-    res["chi2_excluding_0-5"] = {k: {"chi2": v[0], "ndf": v[1]} for k, v in tot.items()}
-    out["E_raa"] = res
-    print("\nE  CMS R_AA(pT), 5-100 GeV/c, chi2/ndf over 5-10, 10-30, 30-50, 50-70 % (0-5 % holds the calibration point):")
-    for k, v in sorted(res["chi2_excluding_0-5"].items(), key=lambda kv: kv[1]["chi2"]):
-        c05 = res["chi2"][k]["0-5%"]
-        print(f"   {k:<20} {v['chi2']:7.1f}/{v['ndf']}    (0-5 %: {c05['chi2']:.1f}/{c05['ndf']})")
+    out["E_raa"] = {}
+    for label, m9, stem in _loss_sources():
+        edges = np.array(m9["pt_edges"]); cen = np.sqrt(edges[1:] * edges[:-1])
+        res = {"chi2": {}, "classes": {}}
+        fig, axs = plt.subplots(1, 5, figsize=(22, 4.4), sharey=True)
+        tot = {}
+        for ax, (cls, tf) in zip(axs, panels):
+            lo, hi = cls_bounds(cls)
+            t = table("ins1496050", tf); d = t.column(0)
+            sel = (t.x >= 5.0) & (t.x <= 100.0)
+            ax.errorbar(t.x[sel], d.y[sel], yerr=d.total[sel], fmt="ko", ms=3, label="CMS", zorder=5)
+            ax.set_xscale("log"); ax.set_title(cls, fontsize=11); ax.set_xlabel(r"$p_{\rm T}$ (GeV/$c$)")
+            ax.axhline(1, color="0.6", lw=0.8); ax.set_ylim(0, 1.2)
+            mod, used = m9_merged(m9, ncoll, lo, hi, "raa")
+            if mod is None:
+                ax.text(0.5, 0.5, "model classes\ndo not cover", transform=ax.transAxes, ha="center", color="0.5")
+                continue
+            res["classes"][cls] = {"model_classes": used}
+            for name, r in mod.items():
+                m = m9["models"][name]
+                base = name.replace(", fluct", "")
+                interp = np.interp(np.log(t.x[sel]), np.log(cen), r)
+                x2, n = chi2(interp, np.zeros_like(interp), d.y[sel], d.total[sel])
+                res["chi2"].setdefault(name, {})[cls] = {"chi2": x2, "ndf": n}
+                tot.setdefault(name, [0.0, 0])
+                if cls != "0-5%":
+                    tot[name][0] += x2; tot[name][1] += n
+                ax.step(edges, np.r_[r, r[-1]], where="post", ls="--" if m["fluct"] else "-", color=M9_COLOR[base],
+                        lw=1.4, label=name if cls == "0-5%" else None)
+        axs[0].set_ylabel(r"charged-hadron $R_{\rm AA}$"); axs[0].legend(fontsize=7, loc="upper left")
+        fig.suptitle(label, fontsize=12)
+        fig.tight_layout(); save_figure(fig, FIG / f"data_raa{stem}"); plt.close(fig)
+        res["chi2_excluding_0-5"] = {k: {"chi2": v[0], "ndf": v[1]} for k, v in tot.items()}
+        out["E_raa"][label] = res
+        print(f"\nE  [{label}] CMS R_AA(pT), 5-100 GeV/c, chi2/ndf over the classes the model covers except 0-5 %:")
+        for k, v in sorted(res["chi2_excluding_0-5"].items(), key=lambda kv: kv[1]["chi2"]):
+            c05 = res["chi2"][k]["0-5%"]
+            print(f"   {k:<20} {v['chi2']:7.1f}/{v['ndf']}    (0-5 %: {c05['chi2']:.1f}/{c05['ndf']})")
 
 
 def part_F(out, plt):
-    m9 = load("results/tables/m09/m09_model.json")
-    gl = load("results/tables/m06/m06_glauber_summary.json")["pbpb"]["centrality_b_order"]
-    ncoll = {c["class"]: c["ncoll"] for c in gl}
-    ncoll["0-5%"] = (1 * ncoll["0-1%"] + 3 * ncoll["1-4%"] + 1 * ncoll["4-5%"]) / 5
-    edges = np.array(m9["pt_edges"]); cen = np.sqrt(edges[1:] * edges[:-1])
+    ncoll = _ncoll()
     panels = (("10-20%", "data3.yaml"), ("20-30%", "data4.yaml"), ("30-40%", "data5.yaml"),
               ("40-50%", "data6.yaml"), ("50-60%", "data7.yaml"))
-    res = {"chi2": {}}
-    tot = {}
-    fig, axs = plt.subplots(1, 5, figsize=(22, 4.4), sharey=True)
-    for ax, (cls, tf) in zip(axs, panels):
-        lo, hi = cls_bounds(cls)
-        t = table("ins1511868", tf); d = t.column(0)
-        ax.errorbar(t.x, d.y, yerr=d.total, fmt="ko", ms=3, label=r"CMS $v_2\{{\rm SP}\}$", zorder=5)
-        mod, _ = m9_merged(m9, ncoll, lo, hi, "v2")
-        sel = (t.x >= 10) & (t.x <= 100)
-        for name, r in mod.items():
-            m = m9["models"][name]
-            base = name.replace(", fluct", "")
-            interp = np.interp(np.log(t.x[sel]), np.log(cen), r)
-            x2, n = chi2(interp, np.zeros_like(interp), d.y[sel], d.total[sel])
-            res["chi2"].setdefault(name, {})[cls] = {"chi2": x2, "ndf": n}
-            tot.setdefault(name, [0.0, 0]); tot[name][0] += x2; tot[name][1] += n
-            ax.step(edges, np.r_[r, r[-1]], where="post", ls="--" if m["fluct"] else "-", color=M9_COLOR[base], lw=1.4,
-                    label=name if cls == "10-20%" else None)
-        ax.axvspan(1, 10, color="0.93", zorder=0)
-        ax.set_xscale("log"); ax.set_xlim(1, 100); ax.set_title(cls, fontsize=11); ax.set_xlabel(r"$p_{\rm T}$ (GeV/$c$)")
-    axs[0].set_ylabel(r"$v_2$"); axs[0].legend(fontsize=7)
-    fig.tight_layout(); save_figure(fig, FIG / "data_highpt_v2"); plt.close(fig)
-    res["chi2_total_10_100"] = {k: {"chi2": v[0], "ndf": v[1]} for k, v in tot.items()}
-    out["F_highpt_v2"] = res
-    print("\nF  CMS v2{SP}, 10-100 GeV/c, 10-60 %, chi2/ndf (shaded < 10 GeV: flow, not in the model):")
-    for k, v in sorted(res["chi2_total_10_100"].items(), key=lambda kv: kv[1]["chi2"]):
-        print(f"   {k:<20} {v['chi2']:7.1f}/{v['ndf']}")
+    out["F_highpt_v2"] = {}
+    for label, m9, stem in _loss_sources():
+        edges = np.array(m9["pt_edges"]); cen = np.sqrt(edges[1:] * edges[:-1])
+        res = {"chi2": {}}
+        tot = {}
+        fig, axs = plt.subplots(1, 5, figsize=(22, 4.4), sharey=True)
+        for ax, (cls, tf) in zip(axs, panels):
+            lo, hi = cls_bounds(cls)
+            t = table("ins1511868", tf); d = t.column(0)
+            ax.errorbar(t.x, d.y, yerr=d.total, fmt="ko", ms=3, label=r"CMS $v_2\{{\rm SP}\}$", zorder=5)
+            ax.axvspan(1, 10, color="0.93", zorder=0)
+            ax.set_xscale("log"); ax.set_xlim(1, 100); ax.set_title(cls, fontsize=11); ax.set_xlabel(r"$p_{\rm T}$ (GeV/$c$)")
+            mod, _ = m9_merged(m9, ncoll, lo, hi, "v2")
+            if mod is None:
+                continue
+            sel = (t.x >= 10) & (t.x <= 100)
+            for name, r in mod.items():
+                m = m9["models"][name]
+                base = name.replace(", fluct", "")
+                interp = np.interp(np.log(t.x[sel]), np.log(cen), r)
+                x2, n = chi2(interp, np.zeros_like(interp), d.y[sel], d.total[sel])
+                res["chi2"].setdefault(name, {})[cls] = {"chi2": x2, "ndf": n}
+                tot.setdefault(name, [0.0, 0]); tot[name][0] += x2; tot[name][1] += n
+                ax.step(edges, np.r_[r, r[-1]], where="post", ls="--" if m["fluct"] else "-", color=M9_COLOR[base],
+                        lw=1.4, label=name if cls == "10-20%" else None)
+        axs[0].set_ylabel(r"$v_2$"); axs[0].legend(fontsize=7)
+        fig.suptitle(label, fontsize=12)
+        fig.tight_layout(); save_figure(fig, FIG / f"data_highpt_v2{stem}"); plt.close(fig)
+        res["chi2_total_10_100"] = {k: {"chi2": v[0], "ndf": v[1]} for k, v in tot.items()}
+        out["F_highpt_v2"][label] = res
+        print(f"\nF  [{label}] CMS v2{{SP}}, 10-100 GeV/c, 10-60 %, chi2/ndf:")
+        for k, v in sorted(res["chi2_total_10_100"].items(), key=lambda kv: kv[1]["chi2"]):
+            print(f"   {k:<20} {v['chi2']:7.1f}/{v['ndf']}")
 
 
 def main():

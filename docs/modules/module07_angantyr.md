@@ -3,7 +3,7 @@
 상태(2026-11-21): **1차 완료** — 다중도·N_part·기묘도는 **WSL2 PYTHIA 8.312 정식** (pp 100만, p–Pb 100만, Pb–Pb 2만 사건);
 비탄성 N_coll과 σ_inel은 8.312의 HIInfo로는 만들 수 없어 **클라우드 8.318** (p–Pb 20만, Pb–Pb 4000 사건). 모두 가중 사건 분석.
 WSL2 정식 재현: `bash scripts/run_all_pythia.sh m07` (pp 100만, p–Pb 100만, Pb–Pb 2만; 16코어 ~25분).
-남은 것: Pb–Pb 중심도별 dN_ch/dη 전체 (HEPData ins1410589 Table 1 — 클라우드에서 hepdata.net 접속 불가).
+중심도별 dN_ch/dη 전체와의 비교는 2026-12-06에 완료 (§3a, [`pbpb_data_comparison.md`](pbpb_data_comparison.md)).
 
 ---
 
@@ -106,6 +106,13 @@ Angantyr(Bierlich, Gustafson, Lönnblad, Shah, arXiv:1806.10820)는 그런 기�
   이 증가가 "큰 계의 성질"이 아니라 **다중도의 성질**이라는 ALICE의 관찰을 Angantyr는 만들지 못한다.
 - 같은 이유로 무거운 입자 ⟨pT⟩가 다중도와 함께 오르지 않는다: Pb–Pb 0–5 %의 ⟨pT⟩_p 0.88 GeV/c가 pp 고다중도
   클래스(0.95)보다 낮다. radial flow가 없는 모형의 표시.
+
+## 3a. 측정 표 전체와의 비교 (2026-12-06, ALICE HEPData ins1410589)
+
+Angantyr / ALICE dN_ch/dη (|η| < 0.5): 0.94 (0–5 %), 0.93, 0.91, 0.91, 0.89, 0.87, 0.83, 0.79, **0.74 (70–80 %)** — χ² 101/9.
+중심에서 6 % 모자라던 것이 주변으로 갈수록 26 %까지 커진다: 핵자 충돌의 합은 **주변 충돌의 다중도를 특히 과소평가**한다.
+같은 측정에서 Module 10 유체(0–5 %에 맞춤)는 60 %까지 ±7 % 안 — [`pbpb_data_comparison.md`](pbpb_data_comparison.md) §2.
+K/π는 0.128 (ALICE 0.161), p/π는 0.062 (ALICE 0.044) — 기묘도는 모자라고 양성자는 넘친다.
 
 ## 3. 결론과 다음
 
