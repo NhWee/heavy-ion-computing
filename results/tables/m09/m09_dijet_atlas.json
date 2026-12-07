@@ -6,7 +6,8 @@
   "xj_range": [
    0.32,
    1.0
-  ]
+  ],
+  "sample_rap_max": 2.1
  },
  "pt1_bins": [
   [

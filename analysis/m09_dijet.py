@@ -131,7 +131,8 @@ def make_pp(args) -> int:
         parts = list(ex.map(_chunk, jobs))
     jets = np.concatenate([p[0] for p in parts])
     GEN.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(GEN / "m09_dijet_pp.npz", jets=jets, sigma_mb=np.mean([p[1] for p in parts]), version=parts[0][2])
+    np.savez_compressed(GEN / "m09_dijet_pp.npz", jets=jets, sigma_mb=np.mean([p[1] for p in parts]), version=parts[0][2],
+                        rap_max=JET_RAP_MAX)
     lead = jets[:, 0, 0]
     print(f"[pp] {len(jets)} events (pT-hat > 80 GeV), leading jet > 120 GeV/c in {np.mean(lead > 120):.1%}; "
           f"PYTHIA {parts[0][2]:.3f}, {time.time() - t0:.0f} s")
@@ -307,7 +308,16 @@ def _atlas_data(group, pt1):
 def atlas(args) -> int:
     """x_J = pT2/pT1 with the ATLAS selection, model vs ATLAS (if fetched)."""
     from hicpy.style import apply_style, save_figure, OKABE_ITO, plt
-    jets = np.load(GEN / "m09_dijet_pp.npz")["jets"]
+    npz = np.load(GEN / "m09_dijet_pp.npz")
+    jets = npz["jets"]
+    if "rap_max" in npz.files:
+        rap_max = float(npz["rap_max"])
+    else:      # samples without the tag: those made before 2026-12-06 kept |eta| < 2; look at the jets
+        real = jets[:, :, 0] > 0
+        rap_max = 2.1 if np.abs(jets[:, :, 1][real]).max() > 2.0 else 2.0
+    if rap_max < ATLAS["rap"]:
+        print(f"WARNING: m09_dijet_pp.npz keeps jets only to |y| < {rap_max:g}, ATLAS selects |y| < {ATLAS['rap']:g} -- "
+              "regenerate it (python analysis/m09_dijet.py pp) for the exact acceptance")
     gz = np.load(GEN / "m09_glauber.npz", allow_pickle=True)
     cls, coll, wounded = gz["cls"], gz["coll"], gz["wounded"]
     mods = json.loads((TAB / "m09_model.json").read_text())["models"]
@@ -316,7 +326,8 @@ def atlas(args) -> int:
     real = jets[:, :, 0] > 0
     x_jet = rng.exponential(1.0, size=jets.shape[:2])
     default_edges = 10 ** np.linspace(-0.5, 0.0, 11)                     # ATLAS binning: 0.316 ... 1
-    res = {"selection": {"rap": ATLAS["rap"], "dphi": "7 pi / 8", "R": R_JET, "xj_range": [0.32, 1.0]},
+    res = {"selection": {"rap": ATLAS["rap"], "dphi": "7 pi / 8", "R": R_JET, "xj_range": [0.32, 1.0],
+                         "sample_rap_max": rap_max},
            "pt1_bins": [list(b) for b in ATLAS_PT1], "n_pp_events": int(len(jets)), "pp": {}, "groups": {},
            "source": "ATLAS, arXiv:2205.00682, HEPData ins2075431 (self-normalised, unfolded; shape only)"}
     for pt1 in ATLAS_PT1:

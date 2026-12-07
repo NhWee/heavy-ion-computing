@@ -350,10 +350,10 @@ fi
 if want data; then
     echo "### Pb-Pb data comparison (logs: results/logs/data_*.log)"
     logged results/logs/data_fetch.log $PY scripts/fetch_hepdata_records.py; tail -n 2 results/logs/data_fetch.log
-    logged results/logs/data_compare.log $PY analysis/pbpb_data_comparison.py; grep -E "^[A-F] |chi2|eta/s" results/logs/data_compare.log
+    logged results/logs/data_compare.log $PY analysis/pbpb_data_comparison.py; grep -E "^[A-F] |chi2/ndf|eta/s|ALICE|^   L" results/logs/data_compare.log
     if [[ -f data/generated/m09_dijet_pp.npz && -f data/generated/m09_glauber.npz ]]; then
         logged results/logs/data_atlas_xj.log $PY analysis/m09_dijet.py atlas
-        grep -A8 "modification" results/logs/data_atlas_xj.log
+        grep -E "WARNING|^\[pp\]" results/logs/data_atlas_xj.log; grep -A8 "modification" results/logs/data_atlas_xj.log
     fi
 fi
 if want strange; then
