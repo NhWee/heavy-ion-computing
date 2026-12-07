@@ -17,7 +17,7 @@
  "used_by": [
   "m09"
  ],
- "downloaded_utc": "2026-12-06T16:07:46Z",
+ "downloaded_utc": "2026-12-07T08:21:26Z",
  "archive_sha256": "a77b12d9f38bf73c2a3d5f9e3c59d18fa660baa78c431ac6f9bbe44ae47c8acc",
  "payload_dir": "data/raw/hepdata/ins1496050",
  "tables_sha256": {

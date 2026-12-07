@@ -1,0 +1,50 @@
+{
+ "written_utc": "2026-12-07T08:20:53Z",
+ "git_commit": "7cb13561b5b4703fa7e82d7283b99d04bc0a45fa",
+ "git_dirty": true,
+ "os": "Linux",
+ "kernel": "6.6.114.1-microsoft-standard-WSL2",
+ "machine": "x86_64",
+ "wsl": true,
+ "cpus": 16,
+ "conda_env": "hic",
+ "python": "3.11.16",
+ "packages": {
+  "numpy": "2.4.6",
+  "scipy": "1.17.1",
+  "matplotlib": "3.11.1",
+  "uproot": "5.7.6",
+  "awkward": "2.13.0",
+  "fastjet": "3.5.1.4",
+  "pyhepmc": "2.16.1",
+  "yaml": "6.0.3",
+  "lhapdf": "6.5.6"
+ },
+ "pythia": {
+  "pythia8": {
+   "module_file_kind": "conda",
+   "versionNumber": 8.312,
+   "LHAGrid1_constructor": true
+  }
+ },
+ "tools": {
+  "cmake": "cmake version 4.4.3",
+  "c++": "c++ (conda-forge gcc 15.3.0-4) 15.3.0",
+  "gsl": "2.7",
+  "root": "6.40.02"
+ },
+ "hydro_codes": {
+  "MUSIC": {
+   "url": "https://github.com/MUSIC-fluid/MUSIC",
+   "commit": "85f435139d15bd67375872c490120a9b2cde6155",
+   "license": "GPL-2.0"
+  },
+  "iSS": {
+   "url": "https://github.com/chunshen1987/iSS",
+   "commit": "8b3e43b26dade8252e2671907518a0d111625fd1",
+   "license": "MIT"
+  },
+  "built": "2026-11-22T12:03:15Z",
+  "compiler": "c++ (conda-forge gcc 15.3.0-4) 15.3.0"
+ }
+}
