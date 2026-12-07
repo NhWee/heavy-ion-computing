@@ -54,13 +54,16 @@ def _pythia():
             info["versionNumber"] = round(m.Pythia("", False).settings.parm("Pythia:versionNumber"), 3)
         except Exception as exc:                                        # noqa: BLE001
             info["error"] = str(exc)[:120]
-        try:
-            m.LHAGrid1(2212, "no-such-grid.dat", "/nonexistent")
-            info["LHAGrid1_constructor"] = True
-        except TypeError as exc:
-            info["LHAGrid1_constructor"] = "constructor" not in str(exc)
-        except Exception:                                               # noqa: BLE001
-            info["LHAGrid1_constructor"] = True
+        if not hasattr(m, "LHAGrid1"):                  # conda-forge pythia8 bindings: no PDF classes (#22)
+            info["LHAGrid1_constructor"] = False
+        else:
+            try:
+                m.LHAGrid1(2212, "no-such-grid.dat", "/nonexistent")
+                info["LHAGrid1_constructor"] = True
+            except TypeError as exc:
+                info["LHAGrid1_constructor"] = "constructor" not in str(exc)
+            except Exception:                                           # noqa: BLE001 -- missing file: it exists
+                info["LHAGrid1_constructor"] = True
         out[name] = info
         break                                   # import only one PYTHIA library per process (#24)
     return out

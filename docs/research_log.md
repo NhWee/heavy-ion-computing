@@ -473,3 +473,6 @@ WSL2에서 `git pull` 후 20,000 이벤트 → `python analysis/m02_compare_data
 - 재현성: pythia8mc 8.312–8.317에는 LHAGrid1 생성자가 없음 (#32) → 생성자 호출로 검사, PDF는 8.318 venv; CI에 pdf-arm과
   hydro-smoke (MUSIC/iSS 빌드 + 사건 하나 35 s); 환경 지문; 분석이 사건을 만든 기기의 코드 출처를 덮어쓰던 것을 고침 (run 시 기록).
 - EPPS21: LHAPDF 경로(107 구성원: 핵 48 + CT18A 기준 58, Hessian 쌍, 구적 합) — 세트는 클라우드에서 못 받아 WSL2에서.
+- WSL2 `data` 단계: 측정 비교 숫자 동일 (커밋된 모형 결과). ATLAS x_J를 |y| < 2.1 pp 100만 사건으로 다시: L², E^1/3, 요동 135/150 최선
+  (클라우드 60만: L, E^1/3, 요동 113). WSL2에서 git 자격 증명 도우미(Windows .exe)가 interop 오류 → `gh auth login`으로 대체.
+  환경 지문이 conda PYTHIA의 LHAGrid1을 "사용 가능"으로 잘못 적던 것 고침 (속성 없음을 확인하지 않았음).
