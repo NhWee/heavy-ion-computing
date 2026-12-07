@@ -10,6 +10,7 @@
 | PYTHIA (Module 5 PDF) | `pythia8mc==8.318.3` in `.venv-pdf` (8.312–8.317에는 `LHAGrid1` 생성자가 없음, #32) | `scripts/run_all_pythia.sh` m05, CI `pdf-arm` |
 | MUSIC, iSS | 커밋 `85f4351`, `8b3e43b` | `scripts/m10_build_hydro.sh` → `external/hydro_versions.json` |
 | SMASH | 태그 SMASH-3.2 (`a4ba6f4`) — 정확히 Pythia 8.312를 요구 | `scripts/m10_build_smash.sh` |
+| Eigen (SMASH 빌드용) | 3.x만 — 없으면 3.4.0 헤더를 받음 (sha256 고정). conda-forge eigen 5는 SMASH-3.2가 읽지 못함 (#33) | `scripts/m10_build_smash.sh` |
 | HEPData 표 | 기록 버전 + 표마다 sha256 | `data/raw/hepdata_*.json` |
 | CMake | 주 버전이 달라도 되게 `-DCMAKE_POLICY_VERSION_MINIMUM=3.5` (#30) | 빌드 스크립트 |
 

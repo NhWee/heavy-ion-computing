@@ -147,11 +147,10 @@ R_AA 표와 고 pT v₂ 비교, 이중 제트 비대칭 A_J.
 - Pb–Pb 측정 비교: `docs/modules/pbpb_data_comparison.md` (HEPData 7개 기록, ALICE·CMS·ATLAS).
 - 유체 매질 속 손실 §4, free streaming §5, SMASH §6: `docs/modules/module10_hydro.md`.
 - 기묘도 기구 (QCD CR, close-packing): `docs/modules/module02_pythia.md` §16. EPPS21 경로: `src/hicpy/pdfs.py` `EPPS21Ratio`.
-- 재현성: `docs/reproducibility.md`, troubleshooting #31–32, CI `pdf-arm`·`hydro-smoke`.
+- 재현성: `docs/reproducibility.md`, troubleshooting #31–33, CI `pdf-arm`·`hydro-smoke`.
 
 **WSL2에서 할 일** (클라우드 1차는 통계가 작다):
 ```bash
-micromamba install -n hic -c conda-forge eigen            # SMASH가 필요 (한 번)
 bash scripts/run_all_pythia.sh data                       # 측정 표 받기 + 비교 (분 단위)
 M10_VARIANTS="freestream freestream_bulk smash" M10_RESUME=1 bash scripts/run_all_pythia.sh m10   # ~3 h
 bash scripts/run_all_pythia.sh m10q                       # 유체 매질 손실, 구간당 20사건 (~2 h)

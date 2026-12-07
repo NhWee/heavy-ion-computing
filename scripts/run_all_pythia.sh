@@ -325,8 +325,15 @@ if want m10; then
     logged results/logs/m10_scan.log $PY analysis/m10_hydro.py scan --n 4000 --jobs "$NJ"; head -n 1 results/logs/m10_scan.log
     # SMASH (hadronic afterburner) only if it builds (needs Eigen3 and conda pythia8 8.312)
     VARS="${M10_VARIANTS:-nominal ideal etas020 bulk freestream freestream_bulk smash}"
-    if [[ " $VARS " == *" smash "* ]] && ! logged results/logs/m10_build_smash.log bash scripts/m10_build_smash.sh; then
-        echo "    SMASH not built -- skipping the smash variant (see results/logs/m10_build_smash.log)"; VARS=${VARS//smash/}
+    # (not via `logged`, which aborts the stage: a failed SMASH build drops only the smash variant)
+    if [[ " $VARS " == *" smash "* ]]; then
+        if bash scripts/m10_build_smash.sh > results/logs/m10_build_smash.log 2>&1; then
+            tail -n 1 results/logs/m10_build_smash.log
+        else
+            echo "    SMASH not built -- skipping the smash variant; last lines of results/logs/m10_build_smash.log:"
+            tail -n 8 results/logs/m10_build_smash.log | sed 's/^/      /'
+            VARS=" $VARS "; VARS=${VARS// smash / }
+        fi
     fi
     for v in $VARS; do
         n=20; [[ $v == nominal ]] && n=30

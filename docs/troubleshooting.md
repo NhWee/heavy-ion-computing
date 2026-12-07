@@ -677,3 +677,25 @@ User-Agent로도 막힌다. 아무 헤더도 바꾸지 않은 `curl`은 JSON과 
 안내한다. CI는 사건 생성용(8.312.1)과 PDF용(8.318.3) 작업을 나눴다.
 
 **교훈**: "속성이 있다"는 "쓸 수 있다"가 아니다. 버전에 따라 달라지는 기능은 실제로 불러 보는 것으로 검사한다.
+
+## #33 SMASH 빌드: conda-forge의 Eigen 5를 SMASH-3.2가 "버전 .."으로 읽고 거부
+
+**증상** (WSL2, `micromamba install -n hic -c conda-forge eigen` 뒤 `run_all_pythia.sh m10`):
+`FAILED (exit 1): bash scripts/m10_build_smash.sh`, cmake 로그 끝에
+`Eigen3 version .. found in .../envs/hic/include/eigen3, but at least version 3.0 is required ... Could NOT find Eigen3 (missing: EIGEN3_VERSION_OK)`.
+그리고 실행 스크립트 전체가 멈춰서, SMASH와 상관없는 `freestream`·`freestream_bulk`도 돌지 않았다.
+
+**원인**: SMASH-3.2의 `cmake/FindEigen3.cmake`는 `Eigen/src/Core/util/Macros.h`에서 `EIGEN_WORLD/MAJOR/MINOR_VERSION`을 읽는다.
+Eigen 5.0(현재 conda-forge의 eigen)은 이 매크로를 `Eigen/Version`으로 옮겼다 → 세 값이 모두 비어 버전이 ".."이 된다
+(Eigen 5.0.0 원본에서 확인, 같은 메시지를 클라우드에서 재현). 클라우드 빌드는 apt의 Eigen 3.4.0이라 문제가 없었다.
+멈춘 것은 `logged`가 실패하면 `exit 1`로 단계 전체를 끝내기 때문 — "SMASH만 건너뛰기" 분기가 실행될 기회가 없었다.
+
+**고침**:
+- `scripts/m10_build_smash.sh`가 SMASH와 같은 방식으로 Eigen 버전을 읽어 **3.x인 것만** 쓴다. 없으면 Eigen 3.4.0 헤더
+  (헤더만 있는 라이브러리)를 gitlab에서 `external/eigen-3.4.0`에 받는다 (sha256 확인). `-DEIGEN3_INCLUDE_DIR`로 넘기고, 쓴 버전을
+  `external/hydro_versions.json`에 적는다. 주의: 경로를 `-D`로 넘기면 SMASH 모듈은 버전이 틀려도 멈추지 않으므로
+  (캐시 분기는 REQUIRED를 검사하지 않음) 검사는 스크립트가 한다.
+- ROOT/HepMC/Rivet 출력은 쓰지 않으므로 끈다 (`-DTRY_USE_ROOT=OFF` 등). env의 ROOT가 다른 C++ 표준으로 빌드된 경우를 피한다.
+- `run_all_pythia.sh`의 m10 단계는 SMASH 빌드를 `logged` 밖에서 돌린다: 실패하면 로그 끝 8줄을 보이고 `smash`만 뺀다.
+
+**교훈**: 의존성의 "최소 버전"만 적힌 검사는 큰 판올림에서 깨진다. 빌드에 쓰는 헤더 라이브러리도 버전을 고정해 기록한다.
